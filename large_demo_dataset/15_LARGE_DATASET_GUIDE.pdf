@@ -1,0 +1,67 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+4 0 obj
+<< /Length 2977 >>
+stream
+0.05 0.12 0.26 rg 0 742 595 50 re f
+0.16 0.40 0.89 rg 0 739 595 3 re f
+BT /F2 12.5 Tf 1.00 1.00 1.00 rg 40 762 Td (EVIDENCE COPILOT - LARGE MULTIMODAL DATASET \(15 FILES\)) Tj ET
+BT /F1 9.5 Tf 0.35 0.42 0.52 rg 40 708 Td (100% Fictional Synthetic Case Data  |  ~180+ Records  |  20+ Indian Cities) Tj ET
+0.75 0.82 0.92 RG 0.8 w 40 701 m 555 701 l S
+BT /F2 11 Tf 0.08 0.12 0.20 rg 40 685 Td (Included Exhibits) Tj ET
+BT /F1 9 Tf 0.15 0.20 0.30 rg 40 669 Td (01_whatsapp_harbour_extended.txt   45 msgs \(EN / Hinglish / Hindi Devanagari\)) Tj ET
+BT /F1 9 Tf 0.15 0.20 0.30 rg 40 656 Td (02_telegram_corridor_ops.txt       28 late-night corridor msgs) Tj ET
+BT /F1 9 Tf 0.15 0.20 0.30 rg 40 643 Td (03_cdr_tower_logs_india.csv        36 CDR tower logs \(2 travel conflicts!\)) Tj ET
+BT /F1 9 Tf 0.15 0.20 0.30 rg 40 630 Td (04_bank_upi_ledger_2026.csv        32 NEFT/RTGS/UPI INR ledger entries) Tj ET
+BT /F1 9 Tf 0.15 0.20 0.30 rg 40 617 Td (05_sms_alerts_gateway.csv          18 bank & port SMS alerts) Tj ET
+BT /F1 9 Tf 0.15 0.20 0.30 rg 40 604 Td (06_yard4_invoice_HY4_901.pdf       PDF Invoice \(INR 1,85,000, TXN-99212\)) Tj ET
+BT /F1 9 Tf 0.15 0.20 0.30 rg 40 591 Td (07_delhi_freight_manifest.pdf      PDF Manifest \(INR 2,40,000, TXN-99218\)) Tj ET
+BT /F1 9 Tf 0.15 0.20 0.30 rg 40 578 Td (08_gate3_dispatch_photo_jnpt.jpg   EXIF GPS photo \(Nhava Sheva 18.95N\)) Tj ET
+BT /F1 9 Tf 0.15 0.20 0.30 rg 40 565 Td (09_gate3_photo_forwarded_copy.jpg  Near-duplicate copy \(triggers dHash!\)) Tj ET
+BT /F1 9 Tf 0.15 0.20 0.30 rg 40 552 Td (10_delhi_depot_receipt_photo.jpg   EXIF GPS photo \(Delhi 28.61N\)) Tj ET
+BT /F1 9 Tf 0.15 0.20 0.30 rg 40 539 Td (11_voice_note_nhava_sheva.wav      Playable 12.2s WAV + waveform + transcript) Tj ET
+BT /F1 9 Tf 0.15 0.20 0.30 rg 40 526 Td (12_voice_note_surat_handoff.wav    Playable 9.6s WAV + Surat GPS + transcript) Tj ET
+BT /F1 9 Tf 0.15 0.20 0.30 rg 40 513 Td (13_compliance_clarification.eml    Alternative context email \(anti-bias\)) Tj ET
+BT /F1 9 Tf 0.15 0.20 0.30 rg 40 500 Td (14_device_export_summary.json      14 nationwide city records) Tj ET
+BT /F2 11 Tf 0.08 0.12 0.20 rg 40 482 Td (Key Wow Moments After Drag-and-Dropping Files 01-14) Tj ET
+BT /F1 9 Tf 0.15 0.20 0.30 rg 40 466 Td (- Hidden Code Words: 'kesar box' & 'mithai' surface automatically in Pattern Lab.) Tj ET
+BT /F1 9 Tf 0.15 0.20 0.30 rg 40 453 Td (- 2 Impossible-Travel Conflicts: Pune<->Nhava Sheva \(22m\) AND Mumbai<->Delhi \(40m\).) Tj ET
+BT /F1 9 Tf 0.15 0.20 0.30 rg 40 440 Td (- Near-Duplicate Image Alert: File 09 matches File 08 via perceptual dHash.) Tj ET
+BT /F1 9 Tf 0.15 0.20 0.30 rg 40 427 Td (- Nationwide Interactive Map: Pan/zoom across 20+ cities in Offline/Street/Satellite.) Tj ET
+BT /F1 9 Tf 0.15 0.20 0.30 rg 40 414 Td (- Live Ontology Graph: Auto-extracts Actors, TXNs, Containers, Cities & Media.) Tj ET
+BT /F1 9 Tf 0.15 0.20 0.30 rg 40 401 Td (- Anti-Bias Check: File 13 separates festive gifts from off-season references.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Type /Catalog /Pages 3 0 R >>
+endobj
+7 0 obj
+<< /Title (Evidence Copilot - Large Multimodal Dataset Guide) /Author (Evidence Copilot Team) /Creator (Evidence Copilot Large Dataset Generator) /CreationDate (D:20261223151200+05'30') >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000015 00000 n 
+0000000085 00000 n 
+0000000160 00000 n 
+0000000217 00000 n 
+0000003246 00000 n 
+0000003382 00000 n 
+0000003431 00000 n 
+trailer
+<< /Size 8 /Root 6 0 R /Info 7 0 R >>
+startxref
+3635
+%%EOF

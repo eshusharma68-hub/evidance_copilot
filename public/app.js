@@ -1,13 +1,16 @@
 import { ICONS } from "/icons.js";
-import { renderGeoMap, renderLinkGraph, renderStackedBarChart } from "/charts.js";
+import { renderLinkGraph, renderStackedBarChart } from "/charts.js";
+import { mountInteractiveMap } from "/geomap.js";
 
-const NAV_ITEMS = [
-  { id: "dashboard", label: "Dashboard", icon: "dashboard" },
-  { id: "cases", label: "Case Workspace", icon: "cases" },
-  { id: "vault", label: "Evidence Vault", icon: "vault" },
-  { id: "search", label: "Intelligence Search", icon: "search" },
-  { id: "patterns", label: "Pattern Lab", icon: "patterns" },
+const NAV_PRIMARY = [
+  { id: "dashboard", label: "Overview", icon: "dashboard" },
+  { id: "search", label: "Find Evidence", icon: "search" },
   { id: "timeline", label: "Timeline", icon: "timeline" },
+  { id: "vault", label: "Evidence Vault", icon: "vault" },
+  { id: "patterns", label: "Pattern Lab", icon: "patterns" },
+];
+const NAV_MORE = [
+  { id: "cases", label: "Case Workspace", icon: "cases" },
   { id: "links", label: "Link Analysis", icon: "links" },
   { id: "leads", label: "Leads", icon: "leads" },
   { id: "geo", label: "Geo Intelligence", icon: "geo" },
@@ -15,6 +18,7 @@ const NAV_ITEMS = [
   { id: "audit", label: "Audit & Integrity", icon: "audit" },
   { id: "settings", label: "Settings", icon: "settings" },
 ];
+const NAV_ITEMS = [...NAV_PRIMARY, ...NAV_MORE];
 
 const state = {
   view: "dashboard",
@@ -27,11 +31,14 @@ const state = {
     synonym_groups: [],
   },
   search: { q: "neeli file", source_type: "", language: "", missing_tz: false, has_amount: false, has_gps: false, expand: true },
-  timeline: { only_conflicts: false, only_missing_tz: false, source_type: "", q: "" },
+  timeline: { only_conflicts: false, only_missing_tz: false, source_type: "", q: "", stepIdx: 0, expandedId: "", playing: false },
+  vault: { selectedFolder: "Messages", tab: "contents", query: "" },
   linkTypeFilter: "All",
   geoShowTrack: true,
+  geoView: { lat: 18.88, lon: 73.32, zoom: 9.2, layer: "offline", paused: false },
   patternMinHits: 2,
   importQueue: [],
+  lastImportImpact: null,
   selectedEntityId: "ENT-SIM",
   selectedGeoLoc: "Nhava Sheva / JNPT",
   auditActionFilter: "",
@@ -152,7 +159,7 @@ function renderMediaPreviewHtml(fileId, sourceType, mediaMeta) {
     return `
       <div class="card card-pad space-y-3">
         <div class="flex-between">
-          <span class="field-label" style="color:#ddd6fe;">Image Exhibit Preview (Original Preserved)</span>
+          <span class="field-label" style="color:var(--purple);">Image Exhibit Preview (Original Preserved)</span>
           ${mm.width && mm.height ? `<span class="mono text-[11px] muted">${mm.width}×${mm.height} · ${esc(mm.format || "IMG")}</span>` : ""}
         </div>
         <div class="media-preview-frame">
@@ -179,7 +186,7 @@ function renderMediaPreviewHtml(fileId, sourceType, mediaMeta) {
     return `
       <div class="card card-pad space-y-3">
         <div class="flex-between">
-          <span class="field-label" style="color:#ddd6fe;">Voice Note Player &amp; Acoustic Waveform</span>
+          <span class="field-label" style="color:var(--purple);">Voice Note Player &amp; Acoustic Waveform</span>
           <span class="mono text-[11px] muted">${mm.duration_sec ? `${mm.duration_sec}s` : ""} ${mm.sample_rate ? `· ${mm.sample_rate} Hz` : ""} ${activePct != null ? `· ~${activePct}% active` : ""}</span>
         </div>
         <div class="waveform-box">
@@ -198,7 +205,7 @@ function renderMediaPreviewHtml(fileId, sourceType, mediaMeta) {
     return `
       <div class="card card-pad space-y-3">
         <div class="flex-between">
-          <span class="field-label" style="color:#ddd6fe;">Video Exhibit Preview</span>
+          <span class="field-label" style="color:var(--purple);">Video Exhibit Preview</span>
           <span class="mono text-[11px] muted">${mm.duration_sec || "?"}s · ${mm.width || "?"}×${mm.height || "?"}</span>
         </div>
         <div class="media-preview-frame">
@@ -211,7 +218,7 @@ function renderMediaPreviewHtml(fileId, sourceType, mediaMeta) {
     return `
       <div class="card card-pad flex-between">
         <div>
-          <span class="field-label" style="color:#ddd6fe;">PDF Document Exhibit</span>
+          <span class="field-label" style="color:var(--purple);">PDF Document Exhibit</span>
           <p class="text-xs muted" style="margin-top:2px;">${mm.pages || 1} page(s)${mm.author ? ` · Author: ${esc(mm.author)}` : ""}${mm.title ? ` · ${esc(mm.title)}` : ""}</p>
         </div>
         <a class="btn btn-secondary btn-sm" href="${rawUrl}" target="_blank" rel="noopener">Open Original PDF</a>
@@ -242,7 +249,7 @@ function showRecordDrawer(rec) {
         <div class="card card-pad space-y-3">
           <div>
             <p class="field-label">Indexed Content / Transcript (Preserved)</p>
-            <p style="margin-top:4px;font-size:13px;line-height:1.65;color:#f1f5f9;white-space:pre-wrap;">${esc(rec.content)}</p>
+            <p style="margin-top:4px;font-size:13px;line-height:1.65;color:var(--ink);white-space:pre-wrap;">${esc(rec.content)}</p>
           </div>
           ${rec.amount_inr ? `<div><p class="field-label">Extracted Amount</p><p class="mono text-emerald" style="margin-top:2px;">INR ${Number(rec.amount_inr).toLocaleString("en-IN")}</p></div>` : ""}
         </div>
@@ -283,7 +290,7 @@ async function openFileRecordsDrawer(fileId) {
             </div>
             <div>
               <p class="field-label">SHA-256 Digest</p>
-              <p class="mono text-[11px]" style="word-break:break-all;margin-top:3px;color:#cbd5e1;">${esc(f.sha256)}</p>
+              <p class="mono text-[11px]" style="word-break:break-all;margin-top:3px;color:var(--ink-2);">${esc(f.sha256)}</p>
             </div>
             <p class="text-xs muted">${esc(f.notes || "No custody notes recorded.")}</p>
             <div class="flex-gap" style="flex-wrap:wrap;">
@@ -304,7 +311,7 @@ async function openFileRecordsDrawer(fileId) {
                   <span class="mono text-[11px] text-blue">${esc(r.id)} · ${esc(r.record_ref)}</span>
                   <span class="mono text-[11px] muted-2">${esc(fmtTimestamp(r.timestamp_utc, r.timestamp_raw, r.missing_tz))}</span>
                 </div>
-                <p style="color:#e2e8f0;font-size:12px;">${esc(r.content)}</p>
+                <p style="color:var(--ink-2);font-size:12px;">${esc(r.content)}</p>
                 <span class="text-[11px] muted">${esc(r.sender || "—")} ${r.location ? `· ${esc(r.location)}` : ""} · ${esc(r.language)}</span>
               </div>`
               )
@@ -328,16 +335,20 @@ async function openFileRecordsDrawer(fileId) {
 
 function renderSidebar() {
   const nav = $("#primary-nav");
-  nav.innerHTML = NAV_ITEMS.map(
-    (item) => `
+  const renderItems = (items) =>
+    items
+      .map(
+        (item) => `
       <button type="button" class="nav-item ${state.view === item.id ? "active" : ""}" data-view="${item.id}">
         ${ICONS[item.icon]}
         <span class="truncate">${esc(item.label)}</span>
-      </button>
-    `
-  ).join("");
+      </button>`
+      )
+      .join("");
+  nav.innerHTML = `${renderItems(NAV_PRIMARY)}<div class="nav-group">More</div>${renderItems(NAV_MORE)}`;
   nav.querySelectorAll(".nav-item").forEach((btn) => {
     btn.addEventListener("click", () => {
+      if (window.__tlPlayTimer) { clearInterval(window.__tlPlayTimer); window.__tlPlayTimer = null; state.timeline.playing = false; }
       navigate(btn.dataset.view);
       closeMobileSidebar();
     });
@@ -345,7 +356,7 @@ function renderSidebar() {
 
   const activeItem = NAV_ITEMS.find((x) => x.id === state.view);
   $("#crumb-case").textContent = state.caseId;
-  $("#crumb-view").textContent = activeItem ? activeItem.label : "Dashboard";
+  $("#crumb-view").textContent = activeItem ? activeItem.label : "Overview";
   $("#banner-text").textContent = `Demonstration Mode: ${state.caseId} contains entirely fictional synthetic records. Findings are not real-world intelligence or determinations of guilt.`;
   $("#officer-name").textContent = state.settings.reviewer_name;
   $("#officer-badge").textContent = state.settings.reviewer_badge;
@@ -423,72 +434,147 @@ async function renderCurrentView() {
 async function renderDashboard(main) {
   const data = await api(`/api/dashboard?case_id=${encodeURIComponent(state.caseId)}`);
   const { case: c, kpis, monthly_distribution, language_coverage, audit_chain, prioritized_leads, recent_audit } = data;
+  const imp = state.lastImportImpact;
+  const impactHtml = imp
+    ? `
+      <div class="impact-banner">
+        <div>
+          <strong>Live Evidence Propagated (${esc(imp.files)} file(s), +${imp.records} records):</strong>
+          +${imp.newEntities} ontology objects · +${imp.newEdges} edges · +${imp.newClusters} patterns · +${imp.newLeads} leads${imp.newConflicts ? ` · +${imp.newConflicts} conflicts` : ""}
+        </div>
+        <div class="impact-links">
+          <button type="button" class="btn btn-secondary btn-sm" data-nav="patterns">Pattern Lab</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-nav="links">Link Graph</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-nav="leads">Leads</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-nav="geo">Geo Map</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-dismiss-impact">✕</button>
+        </div>
+      </div>`
+    : "";
 
   main.innerHTML = `
-    <div class="space-y-6">
+    <div class="space-y-4">
+      ${impactHtml}
       <div class="page-header">
         <div class="min-w-0">
-          <div class="page-meta">
-            <span class="mono" style="color:#e2e8f0">${esc(c.id)}</span>
-            <span aria-hidden="true">·</span>
-            <span>${esc(c.unit)}</span>
-            <span aria-hidden="true">·</span>
-            <span class="text-amber" style="font-weight:500">${esc(c.classification)}</span>
-          </div>
-          <h1 class="page-title">${esc(c.title)}</h1>
-          <p class="page-desc">${esc(c.description)}</p>
+          <h1 class="page-title">Overview</h1>
+          <p class="page-desc"><span class="mono" style="font-weight:600;color:var(--ink)">${esc(c.id)}</span> · ${esc(c.title)} (${kpis.ontology_entities || 0} objects · ${kpis.ontology_edges || 0} edges)</p>
         </div>
-        <button type="button" class="btn btn-primary" data-nav="brief">
-          <span>Open Case Brief</span>
-          ${ICONS.arrowRight}
-        </button>
+        <div class="flex-gap">
+          <button type="button" class="btn btn-secondary" data-nav="links">Explore Graph</button>
+          <button type="button" class="btn btn-primary" data-nav="brief">Open Case Brief</button>
+        </div>
       </div>
 
       <div class="kpi-grid">
         <button type="button" class="kpi-card" data-nav="vault">
-          <p class="kpi-label">Preserved Evidence Files</p>
+          <p class="kpi-label">Evidence files</p>
           <p class="kpi-value">${kpis.evidence_files}</p>
           <p class="kpi-foot">SHA-256 hashed originals</p>
         </button>
         <button type="button" class="kpi-card" data-nav="search">
-          <p class="kpi-label">Indexed Source Records</p>
+          <p class="kpi-label">Indexed records</p>
           <p class="kpi-value">${kpis.indexed_records}</p>
-          <p class="kpi-foot">FTS5 English · Hindi · Hinglish</p>
+          <p class="kpi-foot">English · Hindi · Hinglish</p>
         </button>
         <button type="button" class="kpi-card" data-nav="patterns">
-          <p class="kpi-label">Detected Pattern Clusters</p>
+          <p class="kpi-label">Pattern clusters</p>
           <p class="kpi-value">${kpis.pattern_clusters}</p>
           <p class="kpi-foot">${kpis.cross_source_matches} cross-source matches</p>
         </button>
-        <button type="button" class="kpi-card" data-nav="timeline">
-          <p class="kpi-label">Timestamp Conflicts</p>
+        <button type="button" class="kpi-card tone-red" data-nav="timeline">
+          <p class="kpi-label">Timestamp conflicts</p>
           <p class="kpi-value">${kpis.timestamp_conflicts}</p>
           <p class="kpi-foot">${kpis.missing_tz_records} records missing TZ</p>
         </button>
-        <button type="button" class="kpi-card" data-nav="leads">
-          <p class="kpi-label">Leads Awaiting Review</p>
+        <button type="button" class="kpi-card tone-yellow" data-nav="leads">
+          <p class="kpi-label">Leads to review</p>
           <p class="kpi-value">${kpis.leads_pending}</p>
           <p class="kpi-foot">${kpis.leads_total} total explainable leads</p>
         </button>
       </div>
 
       <div class="grid-12">
-        <div class="card card-pad col-span-8">
-          <div class="flex-between" style="margin-bottom:14px;">
+        <section class="card highlight card-pad col-span-8">
+          <div class="flex-between">
             <div>
-              <h2 class="card-title">Multi-Source Record Distribution</h2>
-              <p class="card-subtitle">Normalized monthly counts across chat exports, SMS logs, emails, and financial ledgers</p>
+              <h2 class="card-title">★ Priority Evidence</h2>
+              <p class="card-subtitle">Flagged leads and conflicts requiring human review</p>
+            </div>
+            <button type="button" class="link-btn" data-nav="leads">View all →</button>
+          </div>
+          <div style="margin-top:8px;">
+            ${
+              prioritized_leads.length
+                ? prioritized_leads
+                    .slice(0, 4)
+                    .map((l) => {
+                      const tone = l.priority === "High" ? "red" : l.priority === "Medium" ? "yellow" : "blue";
+                      const ic = l.priority === "High" ? ICONS.alertTriangle : l.priority === "Medium" ? ICONS.clock : ICONS.chat;
+                      return `
+                <button type="button" class="priority-item tone-bg-${tone}" data-nav="leads">
+                  ${ic}
+                  <div class="body">
+                    <span class="title">${esc(l.id)} &nbsp; ${esc(l.title)}</span>
+                    <span class="detail">${esc(l.status)} · ${esc(l.epistemic_label)} · ${(l.supporting_record_ids || []).length} supporting record(s)</span>
+                  </div>
+                  <span class="priority-flag">${esc(l.priority === "High" ? "Review" : l.priority === "Medium" ? "Check KYC" : "Linked")}</span>
+                </button>`;
+                    })
+                    .join("")
+                : `<p class="text-xs muted" style="padding:16px 0;">No leads awaiting review.</p>`
+            }
+          </div>
+        </section>
+
+        <section class="card card-pad col-span-4">
+          <div class="flex-between">
+            <div>
+              <h2 class="card-title">Recently Opened</h2>
+              <p class="card-subtitle">Latest audit &amp; case activity</p>
+            </div>
+            <button type="button" class="link-btn" data-nav="audit">Audit →</button>
+          </div>
+          <div style="margin-top:10px;">
+            ${
+              recent_audit.length
+                ? recent_audit
+                    .slice(0, 5)
+                    .map((a) => {
+                      const ic = /IMPORT/i.test(a.action) ? ICONS.vault : /SEARCH/i.test(a.action) ? ICONS.search : /LEAD/i.test(a.action) ? ICONS.leads : ICONS.audit;
+                      return `
+                <button type="button" class="recent-row" data-nav="audit">
+                  <span class="icon-tile" style="width:38px;height:38px;">${ic}</span>
+                  <span class="min-w-0">
+                    <b class="truncate">${esc(a.action)}</b>
+                    <span class="text-xs muted truncate">${esc(a.actor)} · ${esc(a.timestamp_utc.slice(11, 19))} UTC</span>
+                  </span>
+                </button>`;
+                    })
+                    .join("")
+                : `<p class="text-xs muted">No recent activity.</p>`
+            }
+          </div>
+        </section>
+      </div>
+
+      <div class="grid-12">
+        <section class="card card-pad col-span-8">
+          <div class="flex-between" style="margin-bottom:10px;">
+            <div>
+              <h2 class="card-title">Records by month</h2>
+              <p class="card-subtitle">Chats, SMS, email, ledger and media</p>
             </div>
             <span class="status-inline text-emerald">${ICONS.checkCircle} Verified Fact</span>
           </div>
           <div id="dash-bar-chart" class="chart-container"></div>
-        </div>
+        </section>
 
-        <div class="card card-pad col-span-4" style="display:flex;flex-direction:column;justify-content:space-between;gap:20px;">
+        <section class="card card-pad col-span-4" style="display:flex;flex-direction:column;justify-content:space-between;gap:16px;">
           <div class="space-y-4">
             <div>
               <h2 class="card-title">Language Coverage</h2>
-              <p class="card-subtitle">Script &amp; code-mix detection across case records</p>
+              <p class="card-subtitle">Script and code-mix detection</p>
             </div>
             <div class="space-y-3">
               ${
@@ -498,8 +584,8 @@ async function renderDashboard(main) {
                         (l) => `
                   <div>
                     <div class="flex-between text-xs">
-                      <span style="color:#e2e8f0">${esc(l.language)}</span>
-                      <span class="mono muted">${l.count} (${l.percent}%)</span>
+                      <span style="color:var(--ink);font-weight:500;">${esc(l.language)}</span>
+                      <span class="muted mono">${l.count} (${l.percent}%)</span>
                     </div>
                     <div class="bar-track"><div class="bar-fill" style="width:${Math.max(2, l.percent)}%"></div></div>
                   </div>`
@@ -509,72 +595,23 @@ async function renderDashboard(main) {
               }
             </div>
           </div>
-          <div class="flex-between" style="padding-top:14px;border-top:1px solid var(--border);">
+          <div class="flex-between" style="padding-top:12px;border-top:1px solid var(--line-soft);">
             <span class="status-inline ${audit_chain.intact ? "text-emerald" : "text-red"}">
-              ${audit_chain.intact ? ICONS.checkCircle : ICONS.alertTriangle}
-              ${audit_chain.intact ? "Audit Chain Intact" : "Audit Chain Alert"}
+              ${audit_chain.intact ? "✓ Audit chain intact" : "▲ Audit chain check failed"}
             </span>
             <button type="button" class="link-btn" data-nav="audit">Inspect →</button>
           </div>
-        </div>
-      </div>
-
-      <div class="grid-12">
-        <div class="card col-span-7" style="overflow:hidden;">
-          <div class="card-header">
-            <h2 class="card-title">Prioritized Leads for Human Review</h2>
-            <button type="button" class="link-btn" data-nav="leads">View all →</button>
-          </div>
-          <div class="list-divide">
-            ${
-              prioritized_leads.length
-                ? prioritized_leads
-                    .map(
-                      (l) => `
-                <button type="button" class="list-row-btn" data-nav="leads">
-                  <div class="flex-between text-xs muted">
-                    <span class="mono">${esc(l.id)} · <span class="${priorityColorClass(l.priority)}">${esc(l.priority)}</span> · ${esc(l.status)}</span>
-                    <span class="status-inline text-amber">${ICONS.alertTriangle} ${esc(l.epistemic_label)}</span>
-                  </div>
-                  <p style="margin-top:5px;font-size:13px;font-weight:500;color:#f1f5f9;">${esc(l.title)}</p>
-                </button>`
-                    )
-                    .join("")
-                : `<div class="card-pad text-xs muted">No leads generated for this case yet.</div>`
-            }
-          </div>
-        </div>
-
-        <div class="card col-span-5" style="overflow:hidden;">
-          <div class="card-header">
-            <h2 class="card-title">Recent Audit Entries</h2>
-            <button type="button" class="link-btn" data-nav="audit">Verify chain →</button>
-          </div>
-          <div class="list-divide">
-            ${
-              recent_audit.length
-                ? recent_audit
-                    .map(
-                      (a) => `
-                <div class="audit-mini-row">
-                  <div class="min-w-0">
-                    <p style="font-weight:500;color:#e2e8f0" class="truncate">${esc(a.action)}</p>
-                    <p class="text-[11px] muted-2 truncate" style="margin-top:2px;">${esc(a.actor)} · ${esc(a.timestamp_utc)}</p>
-                  </div>
-                  <span class="mono text-[11px] muted-2 shrink-0">${esc(a.entry_hash.slice(0, 8))}…</span>
-                </div>`
-                    )
-                    .join("")
-                : `<div class="card-pad text-xs muted">No audit entries yet.</div>`
-            }
-          </div>
-        </div>
+        </section>
       </div>
     </div>
   `;
 
   renderStackedBarChart($("#dash-bar-chart"), monthly_distribution);
   main.querySelectorAll("[data-nav]").forEach((el) => el.addEventListener("click", () => navigate(el.dataset.nav)));
+  $("#btn-dismiss-impact")?.addEventListener("click", () => {
+    state.lastImportImpact = null;
+    renderCurrentView();
+  });
 }
 
 // =========================================================
@@ -599,7 +636,7 @@ async function renderCases(main) {
             <div class="card card-pad" style="${c.id === state.caseId ? "border-color:#3b82f6;" : ""}">
               <div class="flex-between">
                 <div class="flex-gap">
-                  <span class="mono" style="font-weight:600;color:#f1f5f9;">${esc(c.id)}</span>
+                  <span class="mono" style="font-weight:600;color:var(--ink);">${esc(c.id)}</span>
                   <span class="badge ${c.id === state.caseId ? "badge-blue" : "badge-slate"}">${c.id === state.caseId ? "Active" : esc(c.status)}</span>
                 </div>
                 ${
@@ -681,16 +718,47 @@ async function renderCases(main) {
 }
 
 // =========================================================
-// 3. EVIDENCE VAULT
+// 3. EVIDENCE VAULT (Folder Grid + Detail Panel matching screenshot)
 // =========================================================
 async function renderVault(main) {
   const data = await api(`/api/evidence?case_id=${encodeURIComponent(state.caseId)}`);
+  const files = data.files || [];
+  const totalBytes = files.reduce((a, f) => a + (f.size_bytes || 0), 0);
+  const totalRecs = files.reduce((a, f) => a + (f.record_count || 0), 0);
+
+  const folderDefs = [
+    { id: "Messages", name: "WhatsApp / Chats", desc: "Chats, threads, exports and backups from messaging apps.", icon: "chat" },
+    { id: "Email", name: "Email", desc: "Email communications, attachments and account exports.", icon: "mail" },
+    { id: "SMS / Tower", name: "CDR / SMS Tower", desc: "Cell tower registrations, SMS alerts and gateway CSV logs.", icon: "phone" },
+    { id: "Ledger", name: "Financial Ledgers", desc: "Bank statements, INR disbursement logs and vouchers.", icon: "card" },
+    { id: "Document", name: "Documents", desc: "PDF invoices, reports and supporting documentary exhibits.", icon: "brief" },
+    { id: "Image", name: "Images", desc: "Photographs, gate passes, screenshots and EXIF GPS exhibits.", icon: "image" },
+    { id: "Voice Note", name: "Audio & Voice", desc: "Call recordings, voice notes with acoustic waveforms.", icon: "mic" },
+    { id: "Video", name: "CCTV / Video", desc: "Video clips and DVR/NVR surveillance evidence.", icon: "video" },
+  ];
+
+  const qLow = (state.vault.query || "").trim().toLowerCase();
+  const folders = folderDefs.map((fd) => {
+    const fList = files.filter((f) => f.source_type === fd.id);
+    const items = fList.reduce((a, f) => a + (f.record_count || 0), 0);
+    const bytes = fList.reduce((a, f) => a + (f.size_bytes || 0), 0);
+    return { ...fd, files: fList, items, bytes, verified: fList.length === 0 ? true : fList.every((f) => Boolean(f.sha256)) };
+  }).filter((fd) => !qLow || fd.name.toLowerCase().includes(qLow) || fd.desc.toLowerCase().includes(qLow) || fd.files.some((f) => f.filename.toLowerCase().includes(qLow)));
+
+  if (!folders.some((f) => f.id === state.vault.selectedFolder) && folders.length) {
+    state.vault.selectedFolder = folders[0].id;
+  }
+  const active = folders.find((f) => f.id === state.vault.selectedFolder) || folders[0];
+  const verifiedCount = files.filter((f) => Boolean(f.sha256)).length;
+  const pct = files.length ? Math.round((verifiedCount / files.length) * 100) : 100;
+  const alertCount = files.length - verifiedCount;
+
   main.innerHTML = `
-    <div class="space-y-5">
+    <div class="space-y-4">
       <div class="page-header">
         <div>
           <h1 class="page-title">Evidence Vault</h1>
-          <p class="page-desc">Immutable preserved originals with SHA-256 cryptographic digests. Evidence records cannot be silently edited or deleted.</p>
+          <p class="page-desc">${esc(state.caseId)} · Preserved evidence with verifiable integrity (SHA-256)</p>
         </div>
         <div class="flex-gap">
           <button type="button" id="btn-verify-all-vault" class="btn btn-secondary">Verify All SHA-256</button>
@@ -698,66 +766,158 @@ async function renderVault(main) {
         </div>
       </div>
 
-      <div id="vault-verify-banner"></div>
+      <div class="vstats">
+        <div class="vstat"><span class="icon-tile">${ICONS.vault}</span><div><div class="vstat-label">Total Folders</div><div class="vstat-val">${folderDefs.length}</div></div></div>
+        <div class="vstat"><span class="icon-tile">${ICONS.patterns}</span><div><div class="vstat-label">Total Evidence Items</div><div class="vstat-val">${files.length} <span class="text-xs muted" style="font-weight:500;">(${totalRecs} recs)</span></div></div></div>
+        <div class="vstat"><span class="icon-tile">${ICONS.audit}</span><div><div class="vstat-label">SHA-256 Verified</div><div class="vstat-val">${verifiedCount} (${pct}%)</div></div></div>
+        <div class="vstat ${alertCount > 0 ? "red" : ""}"><span class="icon-tile">${ICONS.bell}</span><div><div class="vstat-label">${alertCount > 0 ? "▲ Integrity Alerts" : "Total Vault Size"}</div><div class="vstat-val">${alertCount > 0 ? alertCount : fmtBytes(totalBytes)}</div></div></div>
+      </div>
 
-      <div class="card" style="overflow:hidden;">
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>File ID</th>
-                <th>Filename</th>
-                <th>Source</th>
-                <th>Records</th>
-                <th>Size</th>
-                <th>SHA-256 Digest</th>
-                <th>Imported</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              ${
-                data.files.length
-                  ? data.files
-                      .map(
-                        (f) => `
-                  <tr>
-                    <td class="mono text-blue">${esc(f.id)}</td>
-                    <td style="font-weight:500;color:#f1f5f9;">${esc(f.filename)}</td>
-                    <td><span class="badge ${sourceBadgeClass(f.source_type)}">${esc(f.source_type)}</span></td>
-                    <td class="mono">${f.record_count}</td>
-                    <td class="mono muted">${fmtBytes(f.size_bytes)}</td>
-                    <td class="mono text-[11px] muted" title="${esc(f.sha256)}">${esc(f.sha256.slice(0, 18))}…</td>
-                    <td class="mono text-[11px] muted-2">${esc(f.imported_at)}</td>
-                    <td style="white-space:nowrap;">
-                      <button type="button" class="link-btn" data-inspect-file="${esc(f.id)}">Inspect →</button>
-                    </td>
-                  </tr>`
-                      )
-                      .join("")
-                  : `<tr><td colspan="8" style="text-align:center;padding:32px;" class="muted">No evidence files imported for ${esc(state.caseId)} yet. Click "Import Evidence" to add .txt, .csv, .json, or .eml files.</td></tr>`
-              }
-            </tbody>
-          </table>
+      <div id="vault-verify-banner">
+        <div class="custody-banner">
+          ${ICONS.audit}
+          <b>Chain of Custody &amp; Integrity</b>
+          <span>Evidence is preserved in a tamper-evident repository with SHA-256 verification and full chain-of-custody logging.</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-vault-audit">View Audit Trail</button>
         </div>
       </div>
+
+      <div class="flex-between">
+        <h2 class="card-title">Evidence Folders</h2>
+        <div style="width:min(380px,100%);">
+          <input id="vault-search" type="search" class="input" value="${esc(state.vault.query)}" placeholder="Search folders, evidence, or file names…" />
+        </div>
+      </div>
+
+      <div class="folders-grid">
+        ${folders
+          .map(
+            (fd) => `
+          <button type="button" class="folder-card ${active && fd.id === active.id ? "selected" : ""}" data-folder-id="${esc(fd.id)}">
+            <div class="folder-top">
+              <span class="icon-tile" style="width:36px;height:36px;">${ICONS[fd.icon] || ICONS.vault}</span>
+              <b class="truncate">${esc(fd.name)}</b>
+              <span class="badge ${fd.verified ? "badge-emerald" : "badge-amber"}">${fd.verified ? "✓ Verified" : "● Review"}</span>
+            </div>
+            <p>${esc(fd.desc)}</p>
+            <div class="folder-meta">
+              <span>${fd.files.length} file(s) · ${fd.items} rec</span>
+              <span>${fmtBytes(fd.bytes)}</span>
+              <span>›</span>
+            </div>
+          </button>`
+          )
+          .join("")}
+      </div>
+
+      ${
+        active
+          ? `
+        <section class="card highlight card-pad">
+          <div class="flex-between">
+            <div class="flex-gap">
+              <span class="icon-tile">${ICONS[active.icon] || ICONS.vault}</span>
+              <div>
+                <div class="flex-gap">
+                  <h2 class="card-title">${esc(active.name)}</h2>
+                  <span class="badge ${active.verified ? "badge-emerald" : "badge-amber"}">${active.verified ? "✓ Verified" : "● Needs Review"}</span>
+                </div>
+                <p class="card-subtitle">${esc(active.desc)}</p>
+              </div>
+            </div>
+            <span class="text-sm muted mono">${active.files.length} file(s) · ${active.items} items · ${fmtBytes(active.bytes)}</span>
+          </div>
+
+          <div class="tabs-bar">
+            <button type="button" class="tab-btn ${state.vault.tab === "contents" ? "active" : ""}" data-vtab="contents">${ICONS.vault} Contents</button>
+            <button type="button" class="tab-btn ${state.vault.tab === "recent" ? "active" : ""}" data-vtab="recent">${ICONS.timeline} Recent Files</button>
+            <button type="button" class="tab-btn ${state.vault.tab === "integrity" ? "active" : ""}" data-vtab="integrity">${ICONS.audit} Details &amp; Integrity</button>
+          </div>
+
+          ${
+            state.vault.tab === "integrity"
+              ? `
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>ID</th><th>Filename</th><th>Size</th><th>SHA-256 Digest</th><th>Imported</th><th></th></tr></thead>
+                <tbody>
+                  ${active.files.length ? active.files.map((f) => `
+                    <tr>
+                      <td class="mono text-blue">${esc(f.id)}</td>
+                      <td style="font-weight:600;">${esc(f.filename)}</td>
+                      <td class="mono">${fmtBytes(f.size_bytes)}</td>
+                      <td class="mono text-[11px] muted" style="word-break:break-all;">${esc(f.sha256)}</td>
+                      <td class="mono text-[11px] muted">${esc(f.imported_at)}</td>
+                      <td><button type="button" class="link-btn" data-inspect-file="${esc(f.id)}">Inspect →</button></td>
+                    </tr>`).join("") : `<tr><td colspan="6" class="muted" style="text-align:center;padding:20px;">No files in this folder yet.</td></tr>`}
+                </tbody>
+              </table>
+            </div>`
+              : `
+            <div class="grid-2">
+              <div>
+                <b style="font-size:13px;">Category Summary</b>
+                <div class="subs-grid">
+                  <div class="sub-card">${ICONS.vault}<b>Preserved</b><span>${active.files.length} originals</span></div>
+                  <div class="sub-card">${ICONS.patterns}<b>Indexed</b><span>${active.items} records</span></div>
+                  <div class="sub-card">${ICONS.audit}<b>Size</b><span>${fmtBytes(active.bytes)}</span></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex-between"><b style="font-size:13px;">${state.vault.tab === "recent" ? "Recently Imported" : "Files in Folder"}</b><button type="button" class="link-btn" data-nav="search">Search All →</button></div>
+                ${active.files.length
+                  ? active.files.map((f) => `
+                    <button type="button" class="file-row-card" data-inspect-file="${esc(f.id)}">
+                      <span class="icon-tile" style="width:38px;height:38px;">${ICONS[active.icon] || ICONS.brief}</span>
+                      <div class="body">
+                        <b>${esc(f.filename)}</b>
+                        <span class="text-xs muted">${esc(f.id)} · ${f.record_count} rec · ${fmtBytes(f.size_bytes)}</span>
+                      </div>
+                      <span class="badge badge-emerald">✓ Verified</span>
+                    </button>`).join("")
+                  : `<p class="text-xs muted" style="margin-top:12px;">No files imported into ${esc(active.name)} yet. Click <strong>Import Evidence</strong> to add exhibits.</p>`}
+              </div>
+            </div>`
+          }
+        </section>`
+          : ""
+      }
     </div>
   `;
 
   $("#btn-vault-import").addEventListener("click", openImportModal);
+  $("#btn-vault-audit")?.addEventListener("click", () => navigate("audit"));
+  $("#vault-search").addEventListener("input", (e) => {
+    state.vault.query = e.target.value;
+    clearTimeout(window.__vsTimer);
+    window.__vsTimer = setTimeout(() => renderVault(main), 180);
+  });
   $("#btn-verify-all-vault").addEventListener("click", async () => {
     try {
       const res = await api("/api/evidence/verify-all", { method: "POST", body: { case_id: state.caseId } });
       $("#vault-verify-banner").innerHTML = res.all_verified
-        ? `<div class="alert alert-emerald">All ${res.total_files} preserved evidence files match their recorded SHA-256 hashes (verified ${esc(res.verified_at)}).</div>`
-        : `<div class="alert alert-danger">Integrity mismatch detected! One or more preserved files failed SHA-256 verification.</div>`;
+        ? `<div class="alert alert-emerald">✓ All ${res.total_files} preserved evidence files match their recorded SHA-256 hashes (verified ${esc(res.verified_at)}).</div>`
+        : `<div class="alert alert-danger">▲ Integrity mismatch detected! One or more preserved files failed SHA-256 verification.</div>`;
     } catch (err) {
       toast(err.message, "error");
     }
   });
+  main.querySelectorAll("[data-folder-id]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      state.vault.selectedFolder = btn.dataset.folderId;
+      renderVault(main);
+    })
+  );
+  main.querySelectorAll("[data-vtab]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      state.vault.tab = btn.dataset.vtab;
+      renderVault(main);
+    })
+  );
   main.querySelectorAll("[data-inspect-file]").forEach((btn) =>
     btn.addEventListener("click", () => openFileRecordsDrawer(btn.dataset.inspectFile))
   );
+  main.querySelectorAll("[data-nav]").forEach((el) => el.addEventListener("click", () => navigate(el.dataset.nav)));
 }
 
 // =========================================================
@@ -851,7 +1011,7 @@ async function renderSearch(main) {
       <div class="space-y-3">
         <div class="flex-between text-xs muted">
           <div class="flex-gap" style="flex-wrap:wrap;">
-            <span><strong style="color:#f1f5f9;">${res.count}</strong> matching records</span>
+            <span><strong style="color:var(--ink);">${res.count}</strong> matching records</span>
             ${Object.entries(bySrc).map(([k, v]) => `<span class="badge ${sourceBadgeClass(k)}">${esc(k)}: ${v}</span>`).join("")}
           </div>
           ${
@@ -877,7 +1037,7 @@ async function renderSearch(main) {
                   </div>
                   <span class="mono text-[11px] muted-2">${esc(fmtTimestamp(r.timestamp_utc, r.timestamp_raw, r.missing_tz))}</span>
                 </div>
-                <p style="margin-top:6px;font-size:13px;color:#e2e8f0;line-height:1.55;">${highlightTerms(r.content, res.expanded_terms)}</p>
+                <p style="margin-top:6px;font-size:13px;color:var(--ink-2);line-height:1.55;">${highlightTerms(r.content, res.expanded_terms)}</p>
                 <p class="text-[11px] muted-2" style="margin-top:5px;">${esc(r.sender || "—")}${r.receiver ? ` → ${esc(r.receiver)}` : ""}${r.location ? ` · ${esc(r.location)}` : ""} · ${esc(r.evidence_filename)}</p>
               </button>`
                   )
@@ -995,7 +1155,7 @@ async function renderPatterns(main) {
                   <tr>
                     <td>
                       <div class="flex-gap" style="flex-wrap:wrap;">
-                        <strong style="color:#f1f5f9;">${esc(cw.term)}</strong>
+                        <strong style="color:var(--ink);">${esc(cw.term)}</strong>
                         ${cw.already_tracked ? `<span class="badge badge-blue">Tracked</span>` : `<span class="badge badge-amber">New</span>`}
                       </div>
                       <p class="text-[11px] muted-2" style="margin-top:3px;max-width:260px;">${esc(cw.rationale)}</p>
@@ -1049,7 +1209,7 @@ async function renderPatterns(main) {
                 <span class="mono text-[11px] muted-2">${c.cross_source_matches} cross-source</span>
               </div>
               <h2 class="card-title">${esc(c.title)}</h2>
-              <p class="text-xs" style="color:#cbd5e1;line-height:1.6;">${esc(c.summary)}</p>
+              <p class="text-xs" style="color:var(--ink-2);line-height:1.6;">${esc(c.summary)}</p>
               <div class="alert alert-amber" style="padding:8px 11px;font-size:11px;"><strong>Caveat:</strong> ${esc(c.rationale)}</div>
               <div class="flex-gap" style="flex-wrap:wrap;">
                 ${(c.records || [])
@@ -1125,8 +1285,22 @@ async function renderPatterns(main) {
 }
 
 // =========================================================
-// 6. TIMELINE (Month-Grouped + Filterable + Multimodal)
+// 6. TIMELINE (Interactive Scrubber + Expand + Month Groups)
 // =========================================================
+function _haversineKmJs(lat1, lon1, lat2, lon2) {
+  const R = 6371, r = (d) => d * Math.PI / 180;
+  const p1 = r(lat1), p2 = r(lat2), dp = r(lat2 - lat1), dl = r(lon2 - lon1);
+  const a = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function _parseUtcMs(ts) {
+  if (!ts) return null;
+  const m = String(ts).match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})/);
+  if (!m) return null;
+  return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+}
+
 async function renderTimeline(main) {
   const t = state.timeline;
   const params = new URLSearchParams({
@@ -1148,28 +1322,45 @@ async function renderTimeline(main) {
     );
   }
 
+  if (t.stepIdx >= events.length) t.stepIdx = Math.max(0, events.length - 1);
+  const activeEv = events[t.stepIdx] || null;
+  const prevEv = t.stepIdx > 0 ? events[t.stepIdx - 1] : null;
+  let deltaText = "Start of timeline";
+  if (activeEv && prevEv) {
+    const msA = _parseUtcMs(prevEv.timestamp_utc), msB = _parseUtcMs(activeEv.timestamp_utc);
+    const parts = [];
+    if (msA != null && msB != null) {
+      const mins = Math.round((msB - msA) / 60000);
+      parts.push(mins >= 1440 ? `+${(mins / 1440).toFixed(1)}d` : mins >= 60 ? `+${(mins / 60).toFixed(1)}h` : `+${mins}m`);
+    }
+    if (prevEv.lat != null && activeEv.lat != null) {
+      const km = _haversineKmJs(prevEv.lat, prevEv.lon, activeEv.lat, activeEv.lon);
+      if (km >= 1) parts.push(`${km.toFixed(1)} km jump`);
+    }
+    deltaText = parts.length ? parts.join(" · ") : "Same location/window";
+  }
+
   const missingCount = events.filter((e) => e.missing_tz).length;
   const mediaCount = events.filter((e) => ["Image", "Voice Note", "Document", "Video"].includes(e.source_type)).length;
   const inrCount = events.filter((e) => e.amount_inr != null).length;
 
-  // Group events by month_key
   const groups = [];
   let lastKey = null;
-  events.forEach((ev) => {
+  events.forEach((ev, idx) => {
     const mk = ev.month_key || "Undated";
     if (mk !== lastKey) {
       groups.push({ month_key: mk, items: [] });
       lastKey = mk;
     }
-    groups[groups.length - 1].items.push(ev);
+    groups[groups.length - 1].items.push({ ev, idx });
   });
 
   main.innerHTML = `
-    <div class="space-y-5">
+    <div class="space-y-4">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Normalized Timeline</h1>
-          <p class="page-desc">Chronological reconstruction across chats, CDRs, ledgers, emails, photos, voice notes, and PDFs (${esc(state.settings.display_timezone)} display). Missing timezone offsets are flagged with amber markers (*).</p>
+          <h1 class="page-title">Timeline</h1>
+          <p class="page-desc">Interactive chronological reconstruction across all sources (${esc(state.settings.display_timezone)}). Scrub, play step-by-step, or click any row to inspect inline.</p>
         </div>
       </div>
 
@@ -1177,8 +1368,32 @@ async function renderTimeline(main) {
         <div class="stat-mini"><p class="stat-mini-label">Events Shown</p><p class="stat-mini-val">${events.length}</p></div>
         <div class="stat-mini"><p class="stat-mini-label">Conflicts Flagged</p><p class="stat-mini-val text-red">${data.conflicts.length}</p></div>
         <div class="stat-mini"><p class="stat-mini-label">Missing TZ Offset</p><p class="stat-mini-val text-amber">${missingCount}</p></div>
-        <div class="stat-mini"><p class="stat-mini-label">Media / INR Refs</p><p class="stat-mini-val" style="color:#c4b5fd">${mediaCount} <span class="muted-2" style="font-size:13px">/ ${inrCount}</span></p></div>
+        <div class="stat-mini"><p class="stat-mini-label">Media / INR Refs</p><p class="stat-mini-val" style="color:var(--purple)">${mediaCount} <span class="muted-2" style="font-size:13px">/ ${inrCount}</span></p></div>
       </div>
+
+      ${events.length ? `
+      <section class="tl-player">
+        <div class="tl-player-top">
+          <button type="button" id="tl-prev" class="btn btn-secondary btn-sm">◀ Prev</button>
+          <button type="button" id="tl-play" class="btn btn-primary btn-sm">${t.playing ? `${ICONS.pause} Pause` : `${ICONS.play} Play`}</button>
+          <button type="button" id="tl-next" class="btn btn-secondary btn-sm">Next ▶</button>
+          <input id="tl-scrubber" type="range" class="tl-slider" min="0" max="${Math.max(0, events.length - 1)}" value="${t.stepIdx}" aria-label="Scrub timeline event" />
+          <span class="mono text-xs muted">${t.stepIdx + 1} / ${events.length}</span>
+        </div>
+        ${activeEv ? `
+        <div class="tl-spotlight">
+          <div class="min-w-0">
+            <span class="mono" style="font-weight:700;color:var(--blue);">${esc(activeEv.id)}</span> ·
+            <span class="mono text-xs">${esc(fmtTimestamp(activeEv.timestamp_utc, activeEv.timestamp_raw, activeEv.missing_tz))}</span> ·
+            <strong>${esc(activeEv.sender || "—")}</strong>${activeEv.location ? ` (${esc(activeEv.location)})` : ""}
+            <span class="badge ${sourceBadgeClass(activeEv.source_type)}" style="margin-left:6px;">${esc(deltaText)}</span>
+          </div>
+          <div class="flex-gap">
+            <button type="button" class="btn btn-secondary btn-sm" id="tl-spot-inspect">Inspect Exhibit</button>
+            ${activeEv.location ? `<button type="button" class="btn btn-ghost btn-sm" id="tl-spot-geo">Show on Geo</button>` : ""}
+          </div>
+        </div>` : ""}
+      </section>` : ""}
 
       <div class="card card-pad filter-bar">
         <input id="tl-q" type="text" class="input search-input" value="${esc(t.q)}" placeholder="Filter timeline by keyword, sender, city, or file…" />
@@ -1200,12 +1415,21 @@ async function renderTimeline(main) {
         </select>
       </div>
 
+      ${groups.length > 1 ? `
+      <div class="pill-bar">
+        <span class="text-xs muted" style="font-weight:600;">Jump to month:</span>
+        ${groups.map((g) => `<button type="button" class="filter-pill" data-tl-month="${esc(g.month_key)}">${esc(g.month_key)} (${g.items.length})</button>`).join("")}
+      </div>` : ""}
+
       ${data.conflicts
         .map(
           (c) => `
-        <div class="alert alert-danger">
-          <strong>${ICONS.alertTriangle} ${esc(c.title)}:</strong> ${esc(c.description)}
-          <div style="margin-top:4px;opacity:0.9;"><em>Alternative explanation:</em> ${esc(c.alternative_explanation)}</div>
+        <div class="alert alert-danger flex-between">
+          <div>
+            <strong>${ICONS.alertTriangle} ${esc(c.title)}:</strong> ${esc(c.description)}
+            <div style="margin-top:4px;opacity:0.9;"><em>Alternative explanation:</em> ${esc(c.alternative_explanation)}</div>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" id="tl-focus-conflict">Spotlight Pair</button>
         </div>`
         )
         .join("")}
@@ -1216,18 +1440,20 @@ async function renderTimeline(main) {
             ? groups
                 .map(
                   (grp) => `
-              <div class="timeline-month-hdr">
+              <div id="tl-grp-${esc(grp.month_key)}" class="timeline-month-hdr">
                 <span>${esc(grp.month_key)}</span>
                 <span class="mono">${grp.items.length} event(s)</span>
               </div>
               ${grp.items
-                .map((ev) => {
+                .map(({ ev, idx }) => {
                   const isMedia = ["Image", "Voice Note", "Document", "Video"].includes(ev.source_type);
+                  const isStep = idx === t.stepIdx;
+                  const isExp = t.expandedId === ev.id;
                   return `
-                <div class="timeline-item ${ev.in_conflict ? "is-conflict" : ""}">
+                <div class="timeline-item ${ev.in_conflict ? "is-conflict" : ""} ${isStep ? "is-active-step" : ""}" data-tl-row="${idx}" data-tl-id="${esc(ev.id)}">
                   <div>
-                    <p class="mono text-xs" style="color:${ev.in_conflict ? "#fca5a5" : "#e2e8f0"}">${esc(fmtTimestamp(ev.timestamp_utc, ev.timestamp_raw, ev.missing_tz))}</p>
-                    <p class="text-[11px] muted-2" style="margin-top:2px;">${esc(ev.source_type)} · ${esc(ev.record_ref)}</p>
+                    <p class="mono text-xs" style="font-weight:600;color:${ev.in_conflict ? "var(--red)" : "var(--ink)"}">${esc(fmtTimestamp(ev.timestamp_utc, ev.timestamp_raw, ev.missing_tz))}</p>
+                    <p class="text-[11px] muted" style="margin-top:2px;">${esc(ev.source_type)} · ${esc(ev.record_ref)}</p>
                   </div>
                   <div class="timeline-dot-col">
                     <div class="timeline-dot ${ev.in_conflict ? "conflict" : isMedia ? "media" : ev.missing_tz ? "missing" : ""}"></div>
@@ -1238,7 +1464,7 @@ async function renderTimeline(main) {
                       <div class="flex-gap" style="flex-wrap:wrap;">
                         <button type="button" class="rec-chip ${ev.in_conflict ? "conflict" : ""}" data-tl-rec="${esc(ev.id)}">${esc(ev.id)}</button>
                         <span class="badge ${sourceBadgeClass(ev.source_type)}">${esc(ev.source_type)}</span>
-                        <span class="text-xs" style="font-weight:500;color:#cbd5e1;">${esc(ev.sender || "—")}</span>
+                        <span class="text-xs" style="font-weight:600;color:var(--ink);">${esc(ev.sender || "—")}</span>
                         ${ev.location ? `<span class="text-[11px] muted">${esc(ev.location)}</span>` : ""}
                       </div>
                       <div class="flex-gap" style="flex-wrap:wrap;">
@@ -1247,7 +1473,16 @@ async function renderTimeline(main) {
                         ${ev.missing_tz ? `<span class="badge badge-amber">Missing TZ</span>` : ""}
                       </div>
                     </div>
-                    <p class="text-xs" style="color:#e2e8f0;line-height:1.55;">${esc(ev.content)}</p>
+                    <p class="text-xs" style="color:var(--ink-2);line-height:1.55;">${esc(ev.content)}</p>
+                    ${isExp ? `
+                      <div class="tl-expand-body">
+                        <span class="mono">Hash: ${esc((ev.record_hash || "").slice(0, 18))}… · File: ${esc(ev.evidence_file_id)} · Lang: ${esc(ev.language)}</span>
+                        <div class="flex-gap">
+                          <button type="button" class="btn btn-secondary btn-sm" data-tl-rec="${esc(ev.id)}">Open Full Drawer</button>
+                          ${ev.location ? `<button type="button" class="btn btn-ghost btn-sm" data-tl-geo="${esc(ev.location)}">Geo Pin →</button>` : ""}
+                          <button type="button" class="btn btn-ghost btn-sm" data-tl-search="${esc(ev.sender || ev.location || "")}">Find Related</button>
+                        </div>
+                      </div>` : ""}
                   </div>
                 </div>`;
                 })
@@ -1262,31 +1497,86 @@ async function renderTimeline(main) {
 
   const recMap = Object.fromEntries(events.map((e) => [e.id, e]));
   main.querySelectorAll("[data-tl-rec]").forEach((btn) =>
-    btn.addEventListener("click", () => showRecordDrawer(recMap[btn.dataset.tlRec]))
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      showRecordDrawer(recMap[btn.dataset.tlRec]);
+    })
   );
-  $("#tl-q").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      state.timeline.q = e.target.value;
-      renderCurrentView();
+  main.querySelectorAll("[data-tl-geo]").forEach((btn) =>
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      state.selectedGeoLoc = btn.dataset.tlGeo;
+      navigate("geo");
+    })
+  );
+  main.querySelectorAll("[data-tl-search]").forEach((btn) =>
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      state.search.q = btn.dataset.tlSearch;
+      navigate("search");
+    })
+  );
+  main.querySelectorAll("[data-tl-row]").forEach((row) =>
+    row.addEventListener("click", () => {
+      const idx = Number(row.dataset.tlRow);
+      const id = row.dataset.tlId;
+      t.stepIdx = idx;
+      t.expandedId = t.expandedId === id ? "" : id;
+      renderTimeline(main);
+    })
+  );
+  main.querySelectorAll("[data-tl-month]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const el = document.getElementById(`tl-grp-${btn.dataset.tlMonth}`);
+      el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    })
+  );
+
+  $("#tl-prev")?.addEventListener("click", () => {
+    t.stepIdx = Math.max(0, t.stepIdx - 1);
+    t.expandedId = events[t.stepIdx]?.id || "";
+    renderTimeline(main);
+  });
+  $("#tl-next")?.addEventListener("click", () => {
+    t.stepIdx = Math.min(events.length - 1, t.stepIdx + 1);
+    t.expandedId = events[t.stepIdx]?.id || "";
+    renderTimeline(main);
+  });
+  $("#tl-scrubber")?.addEventListener("input", (e) => {
+    t.stepIdx = Number(e.target.value);
+    t.expandedId = events[t.stepIdx]?.id || "";
+    renderTimeline(main);
+  });
+  $("#tl-play")?.addEventListener("click", () => {
+    t.playing = !t.playing;
+    if (window.__tlPlayTimer) { clearInterval(window.__tlPlayTimer); window.__tlPlayTimer = null; }
+    if (t.playing && events.length > 1) {
+      window.__tlPlayTimer = setInterval(() => {
+        if (state.view !== "timeline") { clearInterval(window.__tlPlayTimer); window.__tlPlayTimer = null; t.playing = false; return; }
+        t.stepIdx = (t.stepIdx + 1) % events.length;
+        t.expandedId = events[t.stepIdx]?.id || "";
+        renderTimeline(main);
+      }, 1400);
     }
+    renderTimeline(main);
+  });
+  $("#tl-spot-inspect")?.addEventListener("click", () => activeEv && showRecordDrawer(activeEv));
+  $("#tl-spot-geo")?.addEventListener("click", () => {
+    if (activeEv?.location) { state.selectedGeoLoc = activeEv.location; navigate("geo"); }
+  });
+  $("#tl-focus-conflict")?.addEventListener("click", () => {
+    t.only_conflicts = true;
+    t.stepIdx = 0;
+    renderCurrentView();
   });
   $("#tl-q").addEventListener("input", (e) => {
-    state.timeline.q = e.target.value;
+    t.q = e.target.value;
     clearTimeout(window.__tlTimer);
     window.__tlTimer = setTimeout(renderCurrentView, 260);
   });
-  $("#tl-conflicts").addEventListener("change", (e) => {
-    state.timeline.only_conflicts = e.target.checked;
-    renderCurrentView();
-  });
-  $("#tl-tz").addEventListener("change", (e) => {
-    state.timeline.only_missing_tz = e.target.checked;
-    renderCurrentView();
-  });
-  $("#tl-src").addEventListener("change", (e) => {
-    state.timeline.source_type = e.target.value;
-    renderCurrentView();
-  });
+  $("#tl-conflicts").addEventListener("change", (e) => { t.only_conflicts = e.target.checked; renderCurrentView(); });
+  $("#tl-tz").addEventListener("change", (e) => { t.only_missing_tz = e.target.checked; renderCurrentView(); });
+  $("#tl-src").addEventListener("change", (e) => { t.source_type = e.target.value; renderCurrentView(); });
 }
 
 // =========================================================
@@ -1342,12 +1632,12 @@ async function renderLinks(main) {
                 ${(selected.records || [])
                   .map(
                     (r) => `
-                  <button type="button" class="card card-pad" style="width:100%;text-align:left;padding:10px 12px;background:#0d1424;" data-link-rec="${esc(r.id)}">
+                  <button type="button" class="card card-pad" style="width:100%;text-align:left;padding:10px 12px;background:#f8fbff;" data-link-rec="${esc(r.id)}">
                     <div class="flex-between text-[11px] mono">
                       <span class="text-blue">${esc(r.id)}</span>
                       <span class="badge ${sourceBadgeClass(r.source_type)}">${esc(r.source_type)}</span>
                     </div>
-                    <p class="text-xs" style="margin-top:4px;color:#e2e8f0;">${esc(r.content)}</p>
+                    <p class="text-xs" style="margin-top:4px;color:var(--ink-2);">${esc(r.content)}</p>
                   </button>`
                   )
                   .join("")}
@@ -1434,12 +1724,12 @@ async function renderLeads(main) {
               </div>
 
               <div>
-                <h2 style="font-size:15px;font-weight:600;color:#f1f5f9;">${esc(l.title)}</h2>
+                <h2 style="font-size:15px;font-weight:600;color:var(--ink);">${esc(l.title)}</h2>
                 <p class="text-xs muted" style="margin-top:5px;line-height:1.6;">${esc(l.rationale)}</p>
               </div>
 
               <div class="grid-2">
-                <div style="padding:12px;border-radius:6px;background:#0d1424;border:1px solid var(--border);">
+                <div style="padding:12px;border-radius:6px;background:#f8fbff;border:1px solid var(--border);">
                   <p class="field-label text-amber">Supporting Evidence (${(l.supporting_records || []).length})</p>
                   <div class="flex-gap" style="flex-wrap:wrap;margin-top:8px;">
                     ${(l.supporting_record_ids || [])
@@ -1447,7 +1737,7 @@ async function renderLeads(main) {
                       .join("") || `<span class="text-[11px] muted-2">None attached</span>`}
                   </div>
                 </div>
-                <div style="padding:12px;border-radius:6px;background:#0d1424;border:1px solid var(--border);">
+                <div style="padding:12px;border-radius:6px;background:#f8fbff;border:1px solid var(--border);">
                   <p class="field-label text-emerald">Contradictory / Qualifying (${(l.contradictory_records || []).length})</p>
                   <div class="flex-gap" style="flex-wrap:wrap;margin-top:8px;">
                     ${(l.contradictory_record_ids || [])
@@ -1516,7 +1806,7 @@ async function renderLeads(main) {
 }
 
 // =========================================================
-// 9. GEO INTELLIGENCE (Corridor Track + EXIF GPS Pins)
+// 9. GEO INTELLIGENCE (Interactive Google-Maps-Style Map)
 // =========================================================
 async function renderGeo(main) {
   const data = await api(`/api/geo?case_id=${encodeURIComponent(state.caseId)}`);
@@ -1526,16 +1816,19 @@ async function renderGeo(main) {
   const activeLoc = data.locations.find((l) => l.location === state.selectedGeoLoc);
 
   main.innerHTML = `
-    <div class="space-y-5">
+    <div class="space-y-4">
       <div class="page-header">
         <div>
           <h1 class="page-title">Geo Intelligence</h1>
-          <p class="page-desc">Offline schematic plot combining CDR tower pings, chat mentions, PDF locations, and embedded <strong>EXIF GPS</strong> coordinates from imported photos &amp; voice notes.</p>
+          <p class="page-desc">${esc(state.caseId)} · Drag to pan, scroll/pinch to zoom, double-click to zoom in. Switch between air-gapped <strong>Offline Vector</strong>, <strong>Street (OSM)</strong>, and <strong>Satellite</strong>.</p>
         </div>
-        <label class="toggle-chip ${state.geoShowTrack ? "checked" : ""}">
-          <input id="geo-track-toggle" type="checkbox" ${state.geoShowTrack ? "checked" : ""} />
-          Show Recent Event Track
-        </label>
+        <div class="flex-gap" style="flex-wrap:wrap;">
+          <label class="toggle-chip ${state.geoShowTrack ? "checked" : ""}">
+            <input id="geo-track-toggle" type="checkbox" ${state.geoShowTrack ? "checked" : ""} />
+            Recent event track
+          </label>
+          <button type="button" id="geo-pulse-btn" class="btn btn-secondary btn-sm">${state.geoView.paused ? "Resume Pulse" : "Pause Pulse"}</button>
+        </div>
       </div>
 
       <div class="pill-bar">
@@ -1551,33 +1844,42 @@ async function renderGeo(main) {
           (c) => `
         <div class="alert alert-danger">
           <strong>${ICONS.alertTriangle} ${esc(c.title)}:</strong> ${esc(c.description)}
-          <div style="margin-top:4px;opacity:0.9;"><em>Alternative explanation:</em> ${esc(c.alternative_explanation)}</div>
+          <div style="margin-top:3px;"><em>Alternative explanation:</em> ${esc(c.alternative_explanation)}</div>
         </div>`
         )
         .join("")}
 
       <div class="grid-12">
-        <div class="card card-pad col-span-8">
+        <div class="col-span-8">
           <div id="geo-map-container"></div>
+          <div class="flex-between text-xs muted" style="margin-top:8px;padding:0 4px;">
+            <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#dc2626;margin-right:4px"></span>Conflict &nbsp; <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#2563eb;margin-right:4px"></span>CDR / Log &nbsp; <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#7c3aed;margin-right:4px"></span>EXIF / Media</span>
+            <span class="mono">Offline-first · optional online tiles</span>
+          </div>
         </div>
-        <div class="card card-pad col-span-4 space-y-4">
+
+        <div class="card card-pad col-span-4 space-y-3" style="max-height:515px;display:flex;flex-direction:column;">
           ${
             activeLoc
               ? `
-            <div>
-              <h2 class="card-title">${esc(activeLoc.location)}</h2>
-              <p class="mono text-[11px] muted">${activeLoc.lat.toFixed(4)}°N, ${activeLoc.lon.toFixed(4)}°E · ${activeLoc.count} events</p>
+            <div style="flex-shrink:0;">
+              <div class="flex-between">
+                <h2 class="card-title">${esc(activeLoc.location)}</h2>
+                <button type="button" class="link-btn" id="geo-fly-btn">Center →</button>
+              </div>
+              <p class="mono text-[11px] muted">${activeLoc.lat.toFixed(4)}°N, ${activeLoc.lon.toFixed(4)}°E · ${activeLoc.count} event(s)</p>
+              ${/pune|nhava sheva|jnpt/i.test(activeLoc.location) ? `<span class="badge badge-red" style="margin-top:6px;">INCIDENT</span>` : ""}
             </div>
-            <div class="space-y-3" style="max-height:360px;overflow-y:auto;">
+            <div class="space-y-3" style="overflow-y:auto;flex:1;padding-right:2px;">
               ${activeLoc.records
                 .map(
                   (r) => `
-                <button type="button" class="card card-pad" style="width:100%;text-align:left;padding:10px 12px;background:#0d1424;" data-geo-rec="${esc(r.id)}">
+                <button type="button" class="card card-pad" style="width:100%;text-align:left;padding:11px 13px;background:#f8fbff;" data-geo-rec="${esc(r.id)}">
                   <div class="flex-between text-[11px] mono">
                     <span class="badge ${sourceBadgeClass(r.source_type)}">${esc(r.source_type)}</span>
-                    <span class="muted-2">${esc(fmtTimestamp(r.timestamp_utc, r.timestamp_raw, r.missing_tz))}</span>
+                    <span class="muted">${esc(fmtTimestamp(r.timestamp_utc, r.timestamp_raw, r.missing_tz))}</span>
                   </div>
-                  <p class="text-xs" style="margin-top:5px;color:#e2e8f0;">${esc(r.content)}</p>
+                  <p class="text-xs" style="margin-top:6px;color:var(--ink);line-height:1.5;">${esc(r.content)}</p>
                 </button>`
                 )
                 .join("")}
@@ -1589,26 +1891,42 @@ async function renderGeo(main) {
     </div>
   `;
 
-  renderGeoMap(
-    $("#geo-map-container"),
-    data.locations,
-    data.conflicts,
-    (loc) => {
+  mountInteractiveMap($("#geo-map-container"), {
+    locations: data.locations,
+    conflicts: data.conflicts,
+    events: data.events,
+    selectedLoc: state.selectedGeoLoc,
+    showTrack: state.geoShowTrack,
+    viewState: state.geoView,
+    onSelectLocation: (loc) => {
       state.selectedGeoLoc = loc;
+      const found = data.locations.find((l) => l.location === loc);
+      if (found) { state.geoView.lat = found.lat; state.geoView.lon = found.lon; }
       renderGeo(main);
     },
-    state.selectedGeoLoc,
-    state.geoShowTrack,
-    data.events
-  );
+    onViewChange: (vp) => { state.geoView = vp; },
+  });
 
-  $("#geo-track-toggle").addEventListener("change", (e) => {
-    state.geoShowTrack = e.target.checked;
-    renderGeo(main);
+  $("#geo-track-toggle").addEventListener("change", (e) => { state.geoShowTrack = e.target.checked; renderGeo(main); });
+  $("#geo-pulse-btn").addEventListener("click", () => { state.geoView.paused = !state.geoView.paused; renderGeo(main); });
+  $("#geo-fly-btn")?.addEventListener("click", () => {
+    if (activeLoc) {
+      state.geoView.lat = activeLoc.lat;
+      state.geoView.lon = activeLoc.lon;
+      state.geoView.zoom = Math.max(state.geoView.zoom, 10.5);
+      renderGeo(main);
+    }
   });
   main.querySelectorAll("[data-geo-pill]").forEach((btn) =>
     btn.addEventListener("click", () => {
-      state.selectedGeoLoc = btn.dataset.geoPill;
+      const locName = btn.dataset.geoPill;
+      state.selectedGeoLoc = locName;
+      const found = data.locations.find((l) => l.location === locName);
+      if (found) {
+        state.geoView.lat = found.lat;
+        state.geoView.lon = found.lon;
+        if (state.geoView.zoom < 7.5) state.geoView.zoom = 9.2;
+      }
       renderGeo(main);
     })
   );
@@ -1681,7 +1999,7 @@ async function renderBrief(main) {
         </div>
         ${conflicts
           .map(
-            (cf) => `<div style="font-size:12px;color:#e2e8f0;"><strong>${esc(cf.id)} — ${esc(cf.title)}:</strong> ${esc(cf.description)} <span class="muted"><em>(Alt: ${esc(cf.alternative_explanation)})</em></span></div>`
+            (cf) => `<div style="font-size:12px;color:var(--ink-2);"><strong>${esc(cf.id)} — ${esc(cf.title)}:</strong> ${esc(cf.description)} <span class="muted"><em>(Alt: ${esc(cf.alternative_explanation)})</em></span></div>`
           )
           .join("") || `<p class="text-xs muted">No conflicts flagged.</p>`}
         <p class="text-xs muted">Timezone metadata caveat: ${dash.kpis.missing_tz_records} of ${dash.kpis.indexed_records} records lack explicit offset markers in raw source exports.</p>
@@ -1700,7 +2018,7 @@ async function renderBrief(main) {
               <div class="flex-between text-xs"><span class="mono">${esc(l.id)} · ${esc(l.priority)}</span><span class="badge badge-slate">${esc(l.status)}</span></div>
               <p style="font-weight:600;margin-top:4px;font-size:13px;">${esc(l.title)}</p>
               <p class="text-xs muted" style="margin-top:4px;">${esc(l.rationale)}</p>
-              <p class="text-xs" style="margin-top:4px;color:#cbd5e1;"><strong>Next action:</strong> ${esc(l.recommended_action)}</p>
+              <p class="text-xs" style="margin-top:4px;color:var(--ink-2);"><strong>Next action:</strong> ${esc(l.recommended_action)}</p>
               ${l.reviewer_notes ? `<p class="text-xs text-emerald" style="margin-top:4px;"><strong>Reviewer note (${esc(l.reviewed_by)}):</strong> ${esc(l.reviewer_notes)}</p>` : ""}
             </div>`
             )
@@ -1717,6 +2035,19 @@ async function renderBrief(main) {
 // =========================================================
 // 11. AUDIT & INTEGRITY
 // =========================================================
+function formatAuditDetails(details) {
+  if (!details || typeof details !== "object") return `<span class="muted">—</span>`;
+  const entries = Object.entries(details);
+  if (!entries.length) return `<span class="muted">—</span>`;
+  const pills = entries.slice(0, 6).map(([k, v]) => {
+    const shortKey = k.replace(/_/g, " ");
+    const val = typeof v === "object" ? JSON.stringify(v) : String(v);
+    return `<span class="audit-pill"><strong>${esc(shortKey)}:</strong> ${esc(val.length > 26 ? val.slice(0, 24) + "…" : val)}</span>`;
+  });
+  if (entries.length > 6) pills.push(`<span class="audit-pill">+${entries.length - 6} more</span>`);
+  return `<div class="audit-pills" title="${esc(JSON.stringify(details, null, 2))}">${pills.join("")}</div>`;
+}
+
 async function renderAudit(main) {
   const qs = new URLSearchParams({ case_id: state.caseId });
   if (state.auditActionFilter) qs.set("action", state.auditActionFilter);
@@ -1753,10 +2084,10 @@ async function renderAudit(main) {
                   (a) => `
                 <tr>
                   <td class="mono muted">#${a.seq}</td>
-                  <td style="font-weight:500;color:#f1f5f9;white-space:nowrap;">${esc(a.action)}</td>
+                  <td style="font-weight:500;color:var(--ink);white-space:nowrap;">${esc(a.action)}</td>
                   <td style="white-space:nowrap;">${esc(a.actor)}</td>
                   <td class="mono text-[11px] muted" style="white-space:nowrap;">${esc(a.timestamp_utc)}</td>
-                  <td class="mono text-[11px] muted" style="max-width:260px;overflow-wrap:anywhere;">${esc(JSON.stringify(a.details || {}))}</td>
+                  <td style="max-width:360px;">${formatAuditDetails(a.details)}</td>
                   <td class="mono text-[11px] muted-2" title="${esc(a.prev_hash)}">${esc(a.prev_hash.slice(0, 10))}…</td>
                   <td class="mono text-[11px] text-emerald" title="${esc(a.entry_hash)}">${esc(a.entry_hash.slice(0, 10))}…</td>
                 </tr>`
@@ -1915,6 +2246,14 @@ function closeImportModal() {
 
 function wireGlobalControls() {
   $("#menu-toggle").innerHTML = ICONS.menu;
+  if ($("#btn-top-bell")) {
+    $("#btn-top-bell").innerHTML = ICONS.bell;
+    $("#btn-top-bell").addEventListener("click", () => navigate("audit"));
+  }
+  if ($("#btn-top-user")) {
+    $("#btn-top-user").innerHTML = ICONS.user;
+    $("#btn-top-user").addEventListener("click", () => navigate("settings"));
+  }
   $("#menu-toggle").addEventListener("click", () => {
     $("#sidebar").classList.toggle("open");
     $("#sidebar-backdrop").classList.toggle("hidden");
@@ -1933,11 +2272,165 @@ function wireGlobalControls() {
   $("#drawer-overlay").addEventListener("click", closeDrawer);
 
   document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      openOmniModal();
+      return;
+    }
     if (e.key === "Escape") {
       closeImportModal();
+      closeOmniModal();
       closeDrawer();
       closeMobileSidebar();
     }
+  });
+
+  // Global Palantir ⌘K Omni-Search Command Palette
+  function openOmniModal() {
+    $("#omni-modal").classList.remove("hidden");
+    const inp = $("#omni-input");
+    inp.value = "";
+    inp.focus();
+    runOmniSearch("");
+  }
+  function closeOmniModal() {
+    $("#omni-modal").classList.add("hidden");
+  }
+  $("#btn-omni-open")?.addEventListener("click", openOmniModal);
+  $("#btn-omni-close")?.addEventListener("click", closeOmniModal);
+  $("#omni-modal")?.addEventListener("click", (e) => {
+    if (e.target === $("#omni-modal")) closeOmniModal();
+  });
+
+  async function runOmniSearch(q) {
+    const out = $("#omni-results");
+    try {
+      const data = await api(`/api/omni?case_id=${encodeURIComponent(state.caseId)}&q=${encodeURIComponent(q)}`);
+      const qLow = q.toLowerCase();
+      const views = NAV_ITEMS.filter((v) => !q || v.label.toLowerCase().includes(qLow));
+      const parts = [];
+
+      if (data.entities?.length) {
+        parts.push(`<div class="omni-group-label">Ontology Objects (${data.entities.length})</div>`);
+        parts.push(
+          data.entities
+            .map(
+              (ent) => `
+            <button type="button" class="omni-item" data-omni-ent="${esc(ent.id)}">
+              <div class="min-w-0">
+                <div style="font-weight:600;">${esc(ent.label)}</div>
+                <div class="omni-item-sub">${esc(ent.role)} · ${esc(ent.id)}</div>
+              </div>
+              <span class="badge badge-blue">${esc(ent.entity_type)}</span>
+            </button>`
+            )
+            .join("")
+        );
+      }
+      if (data.leads?.length) {
+        parts.push(`<div class="omni-group-label">Hypotheses &amp; Leads (${data.leads.length})</div>`);
+        parts.push(
+          data.leads
+            .map(
+              (l) => `
+            <button type="button" class="omni-item" data-omni-nav="leads">
+              <div class="min-w-0">
+                <div style="font-weight:500;" class="truncate">${esc(l.title)}</div>
+                <div class="omni-item-sub mono">${esc(l.id)} · ${esc(l.status)}</div>
+              </div>
+              ${severityBadge(l.priority)}
+            </button>`
+            )
+            .join("")
+        );
+      }
+      if (data.files?.length) {
+        parts.push(`<div class="omni-group-label">Preserved Evidence Files (${data.files.length})</div>`);
+        parts.push(
+          data.files
+            .map(
+              (f) => `
+            <button type="button" class="omni-item" data-omni-file="${esc(f.id)}">
+              <div class="min-w-0">
+                <div style="font-weight:500;">${esc(f.filename)}</div>
+                <div class="omni-item-sub mono">${esc(f.id)} · ${f.record_count} record(s)</div>
+              </div>
+              <span class="badge ${sourceBadgeClass(f.source_type)}">${esc(f.source_type)}</span>
+            </button>`
+            )
+            .join("")
+        );
+      }
+      if (data.records?.length) {
+        parts.push(`<div class="omni-group-label">Matching Records (${data.records.length})</div>`);
+        parts.push(
+          data.records
+            .map(
+              (r) => `
+            <button type="button" class="omni-item" data-omni-rec="${esc(r.id)}">
+              <div class="min-w-0">
+                <div class="truncate">${esc(r.content)}</div>
+                <div class="omni-item-sub mono">${esc(r.id)} · ${esc(r.sender || "—")} · ${esc(r.location || "—")}</div>
+              </div>
+              <span class="badge ${sourceBadgeClass(r.source_type)}">${esc(r.source_type)}</span>
+            </button>`
+            )
+            .join("")
+        );
+      }
+      if (views.length) {
+        parts.push(`<div class="omni-group-label">Jump to View</div>`);
+        parts.push(
+          views
+            .slice(0, 6)
+            .map(
+              (v) => `
+            <button type="button" class="omni-item" data-omni-nav="${esc(v.id)}">
+              <span>${esc(v.label)}</span>
+              <span class="omni-item-sub">View →</span>
+            </button>`
+            )
+            .join("")
+        );
+      }
+      out.innerHTML = parts.length ? parts.join("") : `<div class="loading-state" style="padding:28px;">No matching objects, records, or views.</div>`;
+
+      const recMap = Object.fromEntries((data.records || []).map((r) => [r.id, r]));
+      out.querySelectorAll("[data-omni-nav]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          closeOmniModal();
+          navigate(btn.dataset.omniNav);
+        })
+      );
+      out.querySelectorAll("[data-omni-ent]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          state.selectedEntityId = btn.dataset.omniEnt;
+          closeOmniModal();
+          navigate("links");
+        })
+      );
+      out.querySelectorAll("[data-omni-file]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          closeOmniModal();
+          openFileRecordsDrawer(btn.dataset.omniFile);
+        })
+      );
+      out.querySelectorAll("[data-omni-rec]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          closeOmniModal();
+          const r = recMap[btn.dataset.omniRec];
+          if (r) showRecordDrawer(r);
+        })
+      );
+    } catch (err) {
+      out.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+    }
+  }
+
+  let omniTimer = null;
+  $("#omni-input")?.addEventListener("input", (e) => {
+    clearTimeout(omniTimer);
+    omniTimer = setTimeout(() => runOmniSearch(e.target.value.trim()), 150);
   });
 
   function renderFileQueue() {
@@ -2052,6 +2545,11 @@ function wireGlobalControls() {
       let totalFiles = 0;
       let totalRecs = 0;
       let dupHits = 0;
+      let newEnts = 0;
+      let newEdges = 0;
+      let newClusters = 0;
+      let newLeads = 0;
+      let newConflicts = 0;
 
       if (state.importQueue.length > 0) {
         for (let i = 0; i < state.importQueue.length; i++) {
@@ -2072,6 +2570,11 @@ function wireGlobalControls() {
           totalFiles += 1;
           totalRecs += res.records_indexed || 0;
           dupHits += (res.similar_images || []).length;
+          newEnts += res.analysis?.new_entities || 0;
+          newEdges += res.analysis?.new_edges || 0;
+          newClusters += res.analysis?.new_clusters_created || 0;
+          newLeads += res.analysis?.new_leads_created || 0;
+          newConflicts += res.analysis?.new_conflicts_detected || 0;
         }
       } else {
         submitBtn.textContent = "Hashing & Indexing…";
@@ -2089,14 +2592,30 @@ function wireGlobalControls() {
         });
         totalFiles = 1;
         totalRecs = res.records_indexed || 0;
+        newEnts = res.analysis?.new_entities || 0;
+        newEdges = res.analysis?.new_edges || 0;
+        newClusters = res.analysis?.new_clusters_created || 0;
+        newLeads = res.analysis?.new_leads_created || 0;
+        newConflicts = res.analysis?.new_conflicts_detected || 0;
       }
 
+      state.lastImportImpact = {
+        files: totalFiles,
+        records: totalRecs,
+        newEntities: newEnts,
+        newEdges,
+        newClusters,
+        newLeads,
+        newConflicts,
+      };
+      // Clear stale search term so newly imported evidence is immediately discoverable
+      state.search.q = "";
       state.importQueue = [];
       renderFileQueue();
       closeImportModal();
       e.target.reset();
       toast(
-        `Imported ${totalFiles} file(s), indexed ${totalRecs} record(s) into FTS5.${dupHits ? ` ⚠ ${dupHits} near-duplicate image(s) flagged via dHash.` : ""}`,
+        `Propagated ${totalFiles} file(s): +${totalRecs} recs, +${newEnts} ontology nodes, +${newEdges} edges, +${newClusters} patterns, +${newLeads} leads.${dupHits ? ` ⚠ ${dupHits} duplicate image(s).` : ""}`,
         "success"
       );
       renderCurrentView();

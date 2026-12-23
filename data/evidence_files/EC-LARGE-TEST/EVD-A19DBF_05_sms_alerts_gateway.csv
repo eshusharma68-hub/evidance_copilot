@@ -1,0 +1,19 @@
+record_ref,timestamp,sender,receiver,location,language,amount_inr,content
+SMS:001,2026-03-10 09:45:00 +05:30,Bank/Port-SMS,Vikram Shetty,Nhava Sheva,English,145000,"RTGS Alert: INR 1,45,000 debited Ref TXN-99205."
+SMS:002,2026-03-19 10:14:00,Bank/Port-SMS,Sameer Patil,Surat,English,72000,"UPI Alert: INR 72,000 sent Ref TXN-99206."
+SMS:003,2026-04-06 11:08:00,Bank/Port-SMS,Vikram Shetty,Nhava Sheva,English,14500,"UPI Alert: INR 14,500 sent for parcel Ref TXN-99208."
+SMS:004,2026-04-12 09:32:00 +05:30,Bank/Port-SMS,Arjun Nair,Delhi,English,240000,"RTGS Alert: INR 2,40,000 debited Ref TXN-99209."
+SMS:005,2026-04-22 10:30:00,Bank/Port-SMS,Rohan Kulkarni,Mumbai,English,185000,"NEFT Alert: INR 1,85,000 initiated Ref TXN-99210."
+SMS:006,2026-04-29 22:02:00 +05:30,Bank/Port-SMS,Sameer Patil,Nhava Sheva,English,,Port Gate Alert: Seal mismatch flagged on MRKU-441029.
+SMS:007,2026-05-07 10:01:00 +05:30,Bank/Port-SMS,Vikram Shetty,Nhava Sheva,English,185000,"NEFT Alert: INR 1,85,000 settled Ref TXN-99212."
+SMS:008,2026-05-10 11:36:00,Bank/Port-SMS,Sameer Patil,Mumbai,English,12000,"UPI Alert: INR 12,000 paid Ref TXN-99213."
+SMS:009,2026-05-15 09:16:00 +05:30,Bank/Port-SMS,Arjun Nair,Delhi,English,240000,"RTGS Alert: INR 2,40,000 cleared Ref TXN-99218."
+SMS:010,2026-05-21 15:02:00,Bank/Port-SMS,Vikram Shetty,Nhava Sheva,English,340000,"RTGS Alert: INR 3,40,000 debited Ref TXN-99214."
+SMS:011,2026-06-05 22:20:00 +05:30,Bank/Port-SMS,Sameer Patil,Surat,English,,Port SMS: Container MSCU-774120 cleared outbound.
+SMS:012,2026-07-12 09:24:00,Bank/Port-SMS,Rohan Kulkarni,Pune,English,485000,"RTGS Alert: INR 4,85,000 initiated Ref TXN-99221."
+SMS:013,2026-08-13 10:08:00 +05:30,Bank/Port-SMS,Arjun Nair,Surat,English,168000,"RTGS Alert: INR 1,68,000 cleared Ref TXN-99224."
+SMS:014,2026-09-19 14:33:00,Bank/Port-SMS,Rohan Kulkarni,Nhava Sheva,English,112000,"NEFT Alert: INR 1,12,000 paid Ref TXN-99227."
+SMS:015,2026-10-04 11:55:00 +05:30,Bank/Port-SMS,Meera Joshi,Ahmedabad,English,18500,"NEFT Alert: INR 18,500 vendor festive gift Ref TXN-99228."
+SMS:016,2026-10-09 16:10:00,Bank/Port-SMS,Arjun Nair,Mundra,English,,Port Alert: Berth reconciliation closed cleanly.
+SMS:017,2026-11-03 10:02:00 +05:30,Bank/Port-SMS,Meera Joshi,Pune,English,95000,"NEFT Alert: INR 95,000 audit retainer Ref TXN-99231."
+SMS:018,2026-11-19 15:40:00,Bank/Port-SMS,Rohan Kulkarni,Mumbai,English,58000,"NEFT Alert: INR 58,000 closing haulage Ref TXN-99232."

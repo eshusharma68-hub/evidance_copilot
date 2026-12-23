@@ -1,0 +1,131 @@
+{
+  "case_hint": "Large Multimodal Demo",
+  "records": [
+    {
+      "record_ref": "DEV:01",
+      "source_type": "Messages",
+      "timestamp": "2026-02-04 12:10:00 +05:30",
+      "sender": "Kavita Rao",
+      "receiver": "Rohan Kulkarni",
+      "location": "Bengaluru",
+      "content": "Bengaluru warehouse inventory synced cleanly with central ledger."
+    },
+    {
+      "record_ref": "DEV:02",
+      "source_type": "Messages",
+      "timestamp": "2026-02-27 16:40:00 +05:30",
+      "sender": "Deepa Menon",
+      "receiver": "Meera Joshi",
+      "location": "Kochi",
+      "content": "Kochi port clearance certificate attached for February batch."
+    },
+    {
+      "record_ref": "DEV:03",
+      "source_type": "Messages",
+      "timestamp": "2026-03-26 11:20:00 +05:30",
+      "sender": "Kavita Rao",
+      "receiver": "Sameer Patil",
+      "location": "Hyderabad",
+      "content": "Hyderabad transit hub inspected HLXU-902315 seals."
+    },
+    {
+      "record_ref": "DEV:04",
+      "source_type": "Messages",
+      "timestamp": "2026-04-17 15:05:00 +05:30",
+      "sender": "Deepa Menon",
+      "receiver": "Vikram Shetty",
+      "location": "Chennai",
+      "content": "Chennai export docket signed cleanly by port officer."
+    },
+    {
+      "record_ref": "DEV:05",
+      "source_type": "Messages",
+      "timestamp": "2026-05-18 19:30:00 +05:30",
+      "sender": "Kavita Rao",
+      "receiver": "Rohan Kulkarni",
+      "location": "Goa",
+      "content": "Goa Panaji customs agent requested updated blue file summary."
+    },
+    {
+      "record_ref": "DEV:06",
+      "source_type": "Messages",
+      "timestamp": "2026-06-03 10:50:00 +05:30",
+      "sender": "Deepa Menon",
+      "receiver": "Arjun Nair",
+      "location": "Kolkata",
+      "content": "Kolkata port dispatch logged zero discrepancies."
+    },
+    {
+      "record_ref": "DEV:07",
+      "source_type": "Messages",
+      "timestamp": "2026-06-10 21:45:00",
+      "sender": "Arjun Nair",
+      "receiver": "Sameer Patil",
+      "location": "Jaipur",
+      "content": "Jaipur driver carried urgent kesar box slip without offset stamp."
+    },
+    {
+      "record_ref": "DEV:08",
+      "source_type": "Messages",
+      "timestamp": "2026-06-16 14:20:00 +05:30",
+      "sender": "Vikram Shetty",
+      "receiver": "Rohan Kulkarni",
+      "location": "Nashik",
+      "content": "Nashik highway toll receipts tallied."
+    },
+    {
+      "record_ref": "DEV:09",
+      "source_type": "Messages",
+      "timestamp": "2026-06-23 17:10:00 +05:30",
+      "sender": "Sameer Patil",
+      "receiver": "Meera Joshi",
+      "location": "Nagpur",
+      "content": "Nagpur inland depot quarterly review closed."
+    },
+    {
+      "record_ref": "DEV:10",
+      "source_type": "Messages",
+      "timestamp": "2026-07-19 13:15:00 +05:30",
+      "sender": "Kavita Rao",
+      "receiver": "Meera Joshi",
+      "location": "Indore",
+      "content": "Indore vendor tax documents verified."
+    },
+    {
+      "record_ref": "DEV:11",
+      "source_type": "Messages",
+      "timestamp": "2026-08-20 11:40:00 +05:30",
+      "sender": "Arjun Nair",
+      "receiver": "Rohan Kulkarni",
+      "location": "Chandigarh",
+      "content": "Chandigarh regional audit team briefing complete."
+    },
+    {
+      "record_ref": "DEV:12",
+      "source_type": "Messages",
+      "timestamp": "2026-08-30 16:05:00 +05:30",
+      "sender": "Deepa Menon",
+      "receiver": "Kavita Rao",
+      "location": "Visakhapatnam",
+      "content": "Visakhapatnam east-coast berth schedule confirmed."
+    },
+    {
+      "record_ref": "DEV:13",
+      "source_type": "Messages",
+      "timestamp": "2026-09-13 10:30:00 +05:30",
+      "sender": "Arjun Nair",
+      "receiver": "Meera Joshi",
+      "location": "Lucknow",
+      "content": "Lucknow branch compliance files uploaded."
+    },
+    {
+      "record_ref": "DEV:14",
+      "source_type": "Messages",
+      "timestamp": "2026-10-06 18:25:00 +05:30",
+      "sender": "Arjun Nair",
+      "receiver": "Vikram Shetty",
+      "location": "Mundra",
+      "content": "Mundra port manifest cross-checked against Nhava Sheva."
+    }
+  ]
+}

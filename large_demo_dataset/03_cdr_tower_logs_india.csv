@@ -1,0 +1,37 @@
+record_ref,timestamp,sender,receiver,location,language,content
+CDR:1001,2026-01-12 18:10:00 +05:30,Vikram Shetty,Tower-NS-01,Nhava Sheva,English,Cell ping JNPT-YARD-01 (IMSI-SYNTH-7712) shift start.
+CDR:1002,2026-01-25 16:20:00 +05:30,Arjun Nair,Tower-DL-07,Delhi,English,Cell ping DEL-ICD-07 (IMSI-SYNTH-8840) routine check.
+CDR:1003,2026-02-02 10:05:00 +05:30,Kavita Rao,Tower-BLR-03,Bengaluru,English,Cell ping BLR-WHS-03 active data session.
+CDR:1004,2026-02-20 19:55:00 +05:30,Arjun Nair,Tower-STV-04,Surat,English,Cell ping SURAT-HUB-04 voice call 03m18s.
+CDR:1005,2026-02-26 09:42:00 +05:30,Deepa Menon,Tower-COK-02,Kochi,English,Cell ping KOCHI-PORT-02 customs zone.
+CDR:1006,2026-03-09 22:01:00 +05:30,Vikram Shetty,Tower-NS-09,Nhava Sheva,English,Late-night cell ping JNPT-GATE3-09 near Yard 4.
+CDR:1007,2026-03-18 23:05:00 +05:30,Sameer Patil,Tower-STV-02,Surat,English,Late-night tower burst SURAT-YARD-02.
+CDR:1008,2026-03-25 17:15:00 +05:30,Kavita Rao,Tower-HYD-05,Hyderabad,English,Cell ping HYD-HUB-05 transit confirmation.
+CDR:1009,2026-04-11 21:48:00 +05:30,Arjun Nair,Tower-DL-11,Delhi,English,Evening ping DEL-TUG-11 (IMSI-SYNTH-8840).
+CDR:1010,2026-04-16 11:30:00 +05:30,Deepa Menon,Tower-MAA-04,Chennai,English,Cell ping CHN-PORT-04 active voice 02m40s.
+CDR:1011,2026-04-22 10:15:00 +05:30,Arjun Nair,Tower-BOM-08,Mumbai,English,Cell ping MUM-PORT-08 (IMSI-SYNTH-8840) active call 05m10s.
+CDR:1012,2026-04-22 10:55:00 +05:30,Arjun Nair,Tower-DL-02,Delhi,English,Cell ping DEL-ICD-02 (IMSI-SYNTH-8840) data burst — POSSIBLE CLONED/SHARED SIM.
+CDR:1013,2026-05-06 23:12:00 +05:30,Vikram Shetty,Tower-NS-09,Nhava Sheva,English,Late-night tower registration JNPT-GATE3-09.
+CDR:1014,2026-05-10 22:38:00 +05:30,Sameer Patil,Tower-BOM-03,Mumbai,English,Cell ping MUM-DOCK-03 active data.
+CDR:1015,2026-05-14 14:10:00 +05:30,Rohan Kulkarni,Tower-PN-14,"Shivajinagar, Pune",English,Cell ping PUNE-SHV-14 (IMSI-SYNTH-7712) voice call.
+CDR:1016,2026-05-14 14:32:00 +05:30,Rohan Kulkarni,Tower-NS-09,Nhava Sheva,English,Cell ping JNPT-YARD-09 (IMSI-SYNTH-7712) Gate 3.
+CDR:1017,2026-05-17 18:02:00 +05:30,Kavita Rao,Tower-GOA-02,Goa,English,Cell ping GOA-PANAJI-02 port call.
+CDR:1018,2026-05-20 23:33:00 +05:30,Vikram Shetty,Tower-NS-04,Nhava Sheva,English,Cell ping JNPT-YARD-04 late shift.
+CDR:1019,2026-06-02 10:15:00 +05:30,Deepa Menon,Tower-CCU-06,Kolkata,English,Cell ping KOL-PORT-06 routine check-in.
+CDR:1020,2026-06-08 22:10:00 +05:30,Arjun Nair,Tower-JAI-03,Jaipur,English,Cell ping JAI-HUB-03 evening transit.
+CDR:1021,2026-06-14 15:30:00 +05:30,Vikram Shetty,Tower-NSK-02,Nashik,English,Cell ping NSK-TOLL-02 corridor ping.
+CDR:1022,2026-06-21 18:55:00 +05:30,Sameer Patil,Tower-NGP-05,Nagpur,English,Cell ping NGP-WHS-05 audit visit.
+CDR:1023,2026-07-05 14:15:00 +05:30,Arjun Nair,Tower-AMD-04,Ahmedabad,English,Cell ping AMD-HUB-04 vendor meeting.
+CDR:1024,2026-07-18 14:20:00 +05:30,Kavita Rao,Tower-IDR-02,Indore,English,Cell ping IDR-DEPOT-02 inspection.
+CDR:1025,2026-07-24 19:00:00,Vikram Shetty,Tower-THN-06,Thane,English,Cell ping THN-YARD-06 (TZ omitted).
+CDR:1026,2026-08-03 12:30:00 +05:30,Sameer Patil,Tower-PNV-03,Panvel,English,Cell ping PNV-WB-03 weighbridge.
+CDR:1027,2026-08-12 22:42:00 +05:30,Sameer Patil,Tower-STV-07,Surat,English,Late-night ping SURAT-HUB-07.
+CDR:1028,2026-08-19 11:05:00 +05:30,Arjun Nair,Tower-CHD-02,Chandigarh,English,Cell ping CHD-REG-02 regional meeting.
+CDR:1029,2026-08-29 15:40:00 +05:30,Deepa Menon,Tower-VIZ-01,Visakhapatnam,English,Cell ping VIZ-PORT-01 berth inspection.
+CDR:1030,2026-09-04 16:12:00,Rohan Kulkarni,Tower-VSH-04,Vashi,English,Cell ping VASHI-PLZ-04 (TZ omitted).
+CDR:1031,2026-09-12 10:20:00 +05:30,Arjun Nair,Tower-LKO-03,Lucknow,English,Cell ping LKO-OFF-03 branch review.
+CDR:1032,2026-09-22 14:48:00 +05:30,Vikram Shetty,Tower-ALB-01,Alibaug,English,Cell ping ALB-COAST-01 ferry route.
+CDR:1033,2026-10-05 17:30:00 +05:30,Arjun Nair,Tower-MND-02,Mundra,English,Cell ping MUNDRA-PORT-02 cargo audit.
+CDR:1034,2026-10-15 11:00:00 +05:30,Kavita Rao,Tower-BLR-01,Bengaluru,English,Cell ping BLR-HQ-01 Q4 planning.
+CDR:1035,2026-11-02 13:15:00 +05:30,Rohan Kulkarni,Tower-PN-02,Pune,English,Cell ping PUNE-DESK-02 routine shift.
+CDR:1036,2026-11-18 16:50:00 +05:30,Vikram Shetty,Tower-NS-04,Nhava Sheva,English,Cell ping JNPT-YARD-04 year-end close.

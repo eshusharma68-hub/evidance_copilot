@@ -27,4 +27,12 @@ export const ICONS = {
   mic: svgWrap('<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>'),
   video: svgWrap('<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>'),
   upload: svgWrap('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>'),
+  bell: svgWrap('<path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4"/>'),
+  user: svgWrap('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="9" r="3"/><path d="M6 19c1-6 11-6 12 0"/>'),
+  chat: svgWrap('<path d="M4 20l1.5-4A8 8 0 1 1 8 18.5z"/>'),
+  mail: svgWrap('<rect width="18" height="12" x="3" y="6" rx="1"/><path d="m3 7 9 6 9-6"/>'),
+  phone: svgWrap('<rect width="10" height="18" x="7" y="3" rx="2"/><path d="M11 17h2"/>'),
+  card: svgWrap('<rect width="18" height="12" x="3" y="6" rx="2"/><path d="M3 10h18"/>'),
+  play: svgWrap('<polygon points="6 4 20 12 6 20 6 4"/>'),
+  pause: svgWrap('<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'),
 };

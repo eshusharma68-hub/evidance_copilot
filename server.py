@@ -97,6 +97,8 @@ def get_dashboard_data(conn: sqlite3.Connection, case_id: str) -> dict[str, Any]
     pending_leads = conn.execute(
         "SELECT COUNT(*) FROM leads WHERE case_id = ? AND status = 'Pending Review'", (case_id,)
     ).fetchone()[0]
+    ontology_entities = conn.execute("SELECT COUNT(*) FROM entities WHERE case_id = ?", (case_id,)).fetchone()[0]
+    ontology_edges = conn.execute("SELECT COUNT(*) FROM entity_edges WHERE case_id = ?", (case_id,)).fetchone()[0]
 
     # Monthly stacked bar chart data
     month_rows = conn.execute(
@@ -178,6 +180,8 @@ def get_dashboard_data(conn: sqlite3.Connection, case_id: str) -> dict[str, Any]
             "missing_tz_records": missing_tz_count,
             "leads_pending": pending_leads,
             "leads_total": total_leads,
+            "ontology_entities": ontology_entities,
+            "ontology_edges": ontology_edges,
         },
         "monthly_distribution": monthly_chart,
         "language_coverage": languages,
@@ -781,7 +785,78 @@ class EvidenceHandler(BaseHTTPRequestHandler):
                 self._send_json({"events": recs, "conflicts": conflicts})
                 return
 
-            # --- LINK ANALYSIS (Seeded + Dynamic Imported Media/Entities) ---
+            # --- PALANTIR OMNI-SEARCH (⌘K Command Palette) ---
+            if method == "GET" and path == "/api/omni":
+                cid = qparam("case_id", DEFAULT_CASE_ID)
+                raw_q = qparam("q", "").strip()
+                like_q = f"%{raw_q}%"
+                # Entities (Ontology Objects)
+                ent_rows = conn.execute(
+                    "SELECT id, label, entity_type, role, record_ids_json FROM entities WHERE case_id = ? AND (label LIKE ? OR role LIKE ? OR id LIKE ?) LIMIT 8",
+                    (cid, like_q, like_q, like_q),
+                ).fetchall() if raw_q else conn.execute(
+                    "SELECT id, label, entity_type, role, record_ids_json FROM entities WHERE case_id = ? ORDER BY length(record_ids_json) DESC LIMIT 6",
+                    (cid,),
+                ).fetchall()
+                # Leads
+                lead_rows = conn.execute(
+                    "SELECT id, title, priority, status FROM leads WHERE case_id = ? AND (title LIKE ? OR id LIKE ? OR rationale LIKE ?) LIMIT 6",
+                    (cid, like_q, like_q, like_q),
+                ).fetchall() if raw_q else conn.execute(
+                    "SELECT id, title, priority, status FROM leads WHERE case_id = ? ORDER BY created_at DESC LIMIT 4",
+                    (cid,),
+                ).fetchall()
+                # Evidence Files
+                file_rows = conn.execute(
+                    "SELECT id, filename, source_type, record_count FROM evidence_files WHERE case_id = ? AND (filename LIKE ? OR source_type LIKE ? OR id LIKE ?) LIMIT 6",
+                    (cid, like_q, like_q, like_q),
+                ).fetchall() if raw_q else conn.execute(
+                    "SELECT id, filename, source_type, record_count FROM evidence_files WHERE case_id = ? ORDER BY imported_at DESC LIMIT 4",
+                    (cid,),
+                ).fetchall()
+                # Pattern Clusters
+                pat_rows = conn.execute(
+                    "SELECT id, title, severity, status FROM pattern_clusters WHERE case_id = ? AND (title LIKE ? OR summary LIKE ? OR id LIKE ?) LIMIT 5",
+                    (cid, like_q, like_q, like_q),
+                ).fetchall() if raw_q else []
+                # Records (FTS5 + fallback)
+                rec_rows: list[dict[str, Any]] = []
+                if raw_q:
+                    synonyms = get_setting(conn, "synonym_groups", DEFAULT_SYNONYM_GROUPS)
+                    fts_q, _ = build_fts_query(raw_q, True, synonyms)
+                    try:
+                        rec_rows = [
+                            row_to_dict(r)
+                            for r in conn.execute(
+                                """
+                                SELECT r.* FROM records r
+                                WHERE r.case_id = ? AND r.id IN (SELECT record_id FROM records_fts WHERE case_id = ? AND records_fts MATCH ?)
+                                ORDER BY COALESCE(r.timestamp_utc, '9999') DESC LIMIT 8
+                                """,
+                                (cid, cid, fts_q),
+                            ).fetchall()
+                        ]
+                    except sqlite3.OperationalError:
+                        rec_rows = [
+                            row_to_dict(r)
+                            for r in conn.execute(
+                                "SELECT * FROM records WHERE case_id = ? AND (content LIKE ? OR sender LIKE ? OR location LIKE ?) LIMIT 8",
+                                (cid, like_q, like_q, like_q),
+                            ).fetchall()
+                        ]
+                self._send_json(
+                    {
+                        "query": raw_q,
+                        "entities": [row_to_dict(r) for r in ent_rows],
+                        "leads": [row_to_dict(r) for r in lead_rows],
+                        "files": [row_to_dict(r) for r in file_rows],
+                        "patterns": [row_to_dict(r) for r in pat_rows],
+                        "records": rec_rows,
+                    }
+                )
+                return
+
+            # --- LINK ANALYSIS (Real Persisted Ontology Graph) ---
             if method == "GET" and path == "/api/links":
                 cid = qparam("case_id", DEFAULT_CASE_ID)
                 entities = [
@@ -796,63 +871,6 @@ class EvidenceHandler(BaseHTTPRequestHandler):
                     r["id"]: row_to_dict(r)
                     for r in conn.execute("SELECT * FROM records WHERE case_id = ?", (cid,)).fetchall()
                 }
-                ent_by_id = {e["id"]: e for e in entities}
-
-                # Dynamic auto-linking for newly imported Image / Voice Note / Document / Video & 'mithai' hits
-                media_recs = [r for r in rec_map.values() if r["source_type"] in ("Image", "Voice Note", "Document", "Video")]
-                for mr in media_recs:
-                    nid = f"ENT-M-{mr['id'][-6:]}"
-                    if nid not in ent_by_id:
-                        ent_obj = {
-                            "id": nid,
-                            "case_id": cid,
-                            "label": mr["record_ref"].split("#")[0][:24],
-                            "entity_type": "Media",
-                            "role": f"{mr['source_type']} artifact",
-                            "record_ids": [mr["id"]],
-                        }
-                        entities.append(ent_obj)
-                        ent_by_id[nid] = ent_obj
-                    # Connect to known people or locations mentioned
-                    hay = (mr["sender"] + " " + mr["location"] + " " + mr["content"]).lower()
-                    for person_id, kw in (("ENT-ROHAN", "rohan"), ("ENT-VIKRAM", "vikram"), ("ENT-MEERA", "meera"), ("ENT-SAMEER", "sameer"), ("ENT-BLUEFILE", "blue file"), ("ENT-BLUEFILE", "neeli file"), ("ENT-JNPT", "nhava sheva"), ("ENT-PUNE", "pune")):
-                        if person_id in ent_by_id and kw in hay:
-                            edges.append({
-                                "id": f"EDG-D-{nid}-{person_id}",
-                                "case_id": cid,
-                                "source_id": person_id,
-                                "target_id": nid,
-                                "relation": mr["source_type"].lower(),
-                                "weight": 2,
-                                "record_ids": [mr["id"]],
-                            })
-
-                # Add dynamic 'mithai' phrase node if present in records
-                mithai_rids = [rid for rid, r in rec_map.items() if "mithai" in (r["content"] or "").lower()]
-                if mithai_rids and "ENT-MITHAI" not in ent_by_id:
-                    m_ent = {
-                        "id": "ENT-MITHAI",
-                        "case_id": cid,
-                        "label": "Candidate: 'mithai'",
-                        "entity_type": "Phrase",
-                        "role": f"Auto-discovered ({len(mithai_rids)} records)",
-                        "record_ids": mithai_rids,
-                    }
-                    entities.append(m_ent)
-                    ent_by_id["ENT-MITHAI"] = m_ent
-                    for person_id, kw in (("ENT-VIKRAM", "vikram"), ("ENT-SAMEER", "sameer"), ("ENT-ROHAN", "rohan")):
-                        hits = [rid for rid in mithai_rids if kw in (rec_map[rid]["sender"] + " " + rec_map[rid]["content"]).lower()]
-                        if person_id in ent_by_id and hits:
-                            edges.append({
-                                "id": f"EDG-MITHAI-{person_id}",
-                                "case_id": cid,
-                                "source_id": person_id,
-                                "target_id": "ENT-MITHAI",
-                                "relation": f"{len(hits)}× candidate",
-                                "weight": min(5, 1 + len(hits)),
-                                "record_ids": hits,
-                            })
-
                 for ent in entities:
                     ent["records"] = [rec_map[rid] for rid in ent.get("record_ids", []) if rid in rec_map]
                     ent["degree"] = sum(1 for ed in edges if ed["source_id"] == ent["id"] or ed["target_id"] == ent["id"])

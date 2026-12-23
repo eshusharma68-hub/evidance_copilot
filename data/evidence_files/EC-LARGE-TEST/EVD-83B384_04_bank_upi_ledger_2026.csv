@@ -1,0 +1,33 @@
+record_ref,timestamp,sender,receiver,location,language,amount_inr,content
+LDG:901,2026-01-09 11:20:00 +05:30,Harbour Ledger Acct,Konkan Haulage,Mumbai,English,42000,Routine crane servicing Ref TXN-99201 via NEFT.
+LDG:902,2026-01-26 15:10:00 +05:30,Harbour Ledger Acct,NorthGate Freight,Delhi,English,88000,Monthly depot rent settlement Ref TXN-99202 via RTGS.
+LDG:903,2026-02-08 10:45:00 +05:30,Harbour Ledger Acct,Sahyadri Brokers,Pune,English,115000,Brokerage advance against blue file docket Ref TXN-99203.
+LDG:904,2026-02-22 14:30:00 +05:30,Harbour Ledger Acct,Gujarat Carriers,Ahmedabad,English,54000,Highway freight invoice GC-112 Ref TXN-99204 via NEFT.
+LDG:905,2026-03-10 09:50:00 +05:30,Harbour Ledger Acct,Atlas Freight (Synth),Nhava Sheva,English,145000,Urgent kesar box handling & Gate 3 pass Ref TXN-99205 via RTGS.
+LDG:906,2026-03-19 10:20:00 +05:30,Harbour Ledger Acct,Surat Express,Surat,Hinglish (Code-Mixed),72000,Kesar box courier aur seal kharcha settled Ref TXN-99206 via UPI.
+LDG:907,2026-03-26 16:00:00 +05:30,Harbour Ledger Acct,Deccan Logistics,Hyderabad,English,63500,Transit storage invoice DL-308 Ref TXN-99207.
+LDG:908,2026-04-06 11:15:00 +05:30,Harbour Ledger Acct,Local Customs Runner,Nhava Sheva,Hinglish (Code-Mixed),14500,Mithai parcel & late shift allowance Ref TXN-99208 via UPI.
+LDG:909,2026-04-12 09:40:00 +05:30,Harbour Ledger Acct,Capital Freight,Delhi,English,240000,Delhi ICD kesar box manifest clearance Ref TXN-99209 via RTGS.
+LDG:910,2026-04-22 10:35:00 +05:30,Harbour Ledger Acct,Vertex Advisory,Mumbai,English,185000,Blue file inspection fee VA-401 Ref TXN-99210 via NEFT.
+LDG:911,2026-04-29 14:20:00 +05:30,Harbour Ledger Acct,WestCoast Logistics,Navi Mumbai,English,96000,Demurrage waiver processing Ref TXN-99211.
+LDG:912,2026-05-07 10:05:00 +05:30,Harbour Ledger Acct,Atlas Freight (Synth),Nhava Sheva,English,185000,Invoice HY4-INV-901 kesar box & MSCU-774120 settlement Ref TXN-99212.
+LDG:913,2026-05-10 11:40:00 +05:30,Harbour Ledger Acct,Local Runner,Mumbai,Hinglish (Code-Mixed),12000,Urgent mithai courier expense Ref TXN-99213 via UPI.
+LDG:914,2026-05-15 09:20:00 +05:30,Harbour Ledger Acct,Capital Freight,Delhi,English,240000,Manifest settlement blue file v5 Ref TXN-99218 via RTGS.
+LDG:915,2026-05-21 15:10:00 +05:30,Harbour Ledger Acct,Delta Marine Svcs,Nhava Sheva,English,340000,Special container berth fee Ref TXN-99214 via RTGS.
+LDG:916,2026-05-24 12:30:00 +05:30,Harbour Ledger Acct,TechFleet India,Bengaluru,English,29500,GPS tracker annual SIM plan Ref TXN-99215 via NEFT.
+LDG:917,2026-06-03 10:00:00 +05:30,Harbour Ledger Acct,Eastern Docks,Kolkata,English,48000,Gantry spares freight Ref TXN-99216.
+LDG:918,2026-06-09 11:20:00 +05:30,Harbour Ledger Acct,Rajputana Haul,Jaipur,English,37500,Overland dispatch invoice RH-88 Ref TXN-99217.
+LDG:919,2026-06-15 16:40:00 +05:30,Harbour Ledger Acct,Highway Tolls,Nashik,English,8500,FASTag fleet recharge Ref TXN-99219.
+LDG:920,2026-06-22 14:15:00 +05:30,Harbour Ledger Acct,Vidarbha Storage,Nagpur,English,52000,Warehouse lease Q2 Ref TXN-99220.
+LDG:921,2026-07-12 09:30:00 +05:30,Harbour Ledger Acct,Sahyadri Brokers,Pune,English,485000,High-value retainer proximate to kesar box chat Ref TXN-99221.
+LDG:922,2026-07-19 15:00:00 +05:30,Harbour Ledger Acct,Malwa Cargo,Indore,English,31000,Branch courier reimbursement Ref TXN-99222.
+LDG:923,2026-08-05 11:10:00 +05:30,Harbour Ledger Acct,NorthGate Freight,Delhi,English,94000,ICD automation deposit Ref TXN-99223.
+LDG:924,2026-08-13 10:15:00 +05:30,Harbour Ledger Acct,Surat Express,Surat,Hinglish (Code-Mixed),168000,Urgent kesar box freight cleared Ref TXN-99224 via RTGS.
+LDG:925,2026-08-23 13:25:00 +05:30,Harbour Ledger Acct,Coromandel Shipping,Chennai,English,76000,Customs clearance fee Ref TXN-99225.
+LDG:926,2026-09-05 10:50:00 +05:30,Harbour Ledger Acct,Konkan Haulage,Mumbai,English,61500,September haulage settlement Ref TXN-99226.
+LDG:927,2026-09-19 14:40:00 +05:30,Harbour Ledger Acct,Atlas Freight (Synth),Nhava Sheva,English,112000,Blue file Q3 retainer Ref TXN-99227.
+LDG:928,2026-10-04 12:00:00 +05:30,Harbour Ledger Acct,Gujarat Sweets (Synth),Ahmedabad,English,18500,Diwali vendor gift hampers Ref TXN-99228 — logged under festive policy.
+LDG:929,2026-10-09 16:20:00 +05:30,Harbour Ledger Acct,Mundra Port Ops,Mundra,English,82000,West-coast berth reconciliation Ref TXN-99229.
+LDG:930,2026-10-20 11:30:00 +05:30,Harbour Ledger Acct,Malabar Logistics,Kochi,English,44000,Port handling fees Ref TXN-99230.
+LDG:931,2026-11-03 10:10:00 +05:30,Harbour Ledger Acct,Vertex Advisory,Pune,English,95000,Annual statutory audit fee Ref TXN-99231.
+LDG:932,2026-11-19 15:45:00 +05:30,Harbour Ledger Acct,Konkan Haulage,Mumbai,English,58000,Year-end closing haulage Ref TXN-99232.

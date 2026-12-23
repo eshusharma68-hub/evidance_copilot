@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -30,6 +30,9 @@
       <nav id="primary-nav" class="nav-list" aria-label="Primary navigation"></nav>
 
       <div class="officer-footer">
+        <div class="synthetic-kicker">All data is</div>
+        <div class="synthetic-big">Synthetic</div>
+        <div>For demonstration only. Findings are not determinations of guilt.</div>
         <p id="officer-name" class="officer-name">Insp. A. Deshmukh (Demo)</p>
         <p id="officer-badge" class="officer-badge">SYNTH-001 · demo reviewer</p>
       </div>
@@ -41,14 +44,23 @@
         <div class="topbar-left">
           <button id="menu-toggle" type="button" class="icon-btn mobile-only" aria-label="Open navigation"></button>
           <div class="breadcrumbs">
+            <span class="muted">Digital Forensics Tool</span>
+            <span class="crumb-sep hide-xs" aria-hidden="true">·</span>
             <span id="crumb-case" class="mono muted hide-xs">EC-2026-001</span>
             <span class="crumb-sep hide-xs" aria-hidden="true">/</span>
-            <span id="crumb-view" class="crumb-current">Dashboard</span>
+            <span id="crumb-view" class="crumb-current">Overview</span>
           </div>
+          <span class="topbar-rule hide-sm" aria-hidden="true"></span>
         </div>
         <div class="topbar-right">
-          <button id="btn-export-zip" type="button" class="btn btn-ghost hide-sm" title="Export Case ZIP">Export ZIP</button>
-          <button id="btn-import-open" type="button" class="btn btn-secondary">Import Evidence</button>
+          <button id="btn-omni-open" type="button" class="omni-trigger hide-sm" title="Global Ontology Search (⌘K)">
+            <span>Search Ontology…</span>
+            <kbd>⌘K</kbd>
+          </button>
+          <button id="btn-export-zip" type="button" class="btn btn-secondary btn-sm hide-sm" title="Export Case ZIP">Export ZIP</button>
+          <button id="btn-import-open" type="button" class="btn btn-primary btn-sm">Import Evidence</button>
+          <button type="button" id="btn-top-bell" class="top-icon-wrap notif-dot hide-xs" title="Audit & Integrity Alerts" aria-label="Alerts"></button>
+          <button type="button" id="btn-top-user" class="top-icon-wrap hide-xs" title="Settings & Officer Profile" aria-label="Profile"></button>
         </div>
       </header>
 
@@ -146,6 +158,18 @@
     </div>
     <div id="drawer-body" class="drawer-body"></div>
   </aside>
+
+  <!-- Global Ontology Command Palette (⌘K) -->
+  <div id="omni-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Global Ontology Command Palette">
+    <div class="omni-card">
+      <div class="omni-input-row">
+        <span class="muted" style="font-size:15px;">⌕</span>
+        <input id="omni-input" type="text" class="omni-input" placeholder="Search people, TXN IDs, records, leads, files, or jump to a view…" autocomplete="off" />
+        <button id="btn-omni-close" type="button" class="kbd-btn">ESC</button>
+      </div>
+      <div id="omni-results" class="omni-results"></div>
+    </div>
+  </div>
 
   <!-- Toast Stack -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
