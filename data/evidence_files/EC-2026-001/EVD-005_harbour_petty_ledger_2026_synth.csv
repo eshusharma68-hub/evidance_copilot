@@ -1,0 +1,8 @@
+record_ref,timestamp,sender,receiver,location,language,amount_inr,content
+LDG:002,"2026-02-23 15:00:00 +05:30","Harbour Ledger Acct","Konkan Haulage (Synth)","Mumbai","English",48500.0,"Invoice KH-204 settlement for routine crane maintenance — INR 48,500 via NEFT."
+LDG:003,"2026-03-27 17:10:00 +05:30","Harbour Ledger Acct","Sahyadri Brokers (Synth)","Pune","English",125000.0,"Brokerage advance recorded against March docket — INR 1,25,000 via RTGS."
+LDG:004,"2026-04-28 14:40:00 +05:30","Harbour Ledger Acct","WestCoast Logistics (Synth)","Navi Mumbai","English",210000.0,"Disbursement memo WC-09 for express demurrage clearance — INR 2,10,000 via NEFT."
+LDG:005,"2026-05-06 16:05:00 +05:30","Harbour Ledger Acct","Delta Marine Svcs (Synth)","Nhava Sheva","English",340000.0,"Reference transfer proximate to file revision memo — INR 3,40,000 via RTGS."
+LDG:006,"2026-05-10 09:42:00 +05:30","Harbour Ledger Acct","Vertex Advisory (Synth)","Mumbai","English",185000.0,"Consulting & inspection invoice VA-312 settled — INR 1,85,000 via NEFT (Ref TXN-88421)."
+LDG:007,"2026-05-23 11:05:00 +05:30","Harbour Ledger Acct","Local Transport (Synth)","Panvel","English",12000.0,"Petty transport reimbursement — INR 12,000 paid via UPI."
+LDG:008,"2026-06-14 14:25:00 +05:30","Harbour Ledger Acct","Konkan Haulage (Synth)","Mumbai","English",64000.0,"Monthly container haulage reconciliation invoice KH-288 — INR 64,000 via NEFT."

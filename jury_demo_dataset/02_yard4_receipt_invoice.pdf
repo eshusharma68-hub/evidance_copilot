@@ -1,0 +1,56 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+4 0 obj
+<< /Length 1589 >>
+stream
+0.07 0.11 0.20 rg 0 742 595 50 re f
+0.23 0.51 0.96 rg 0 740 595 2 re f
+BT /F2 13 Tf 1.00 1.00 1.00 rg 42 762 Td (HARBOUR YARD 4 - SYNTHETIC DISPATCH INVOICE \(DEMO\)) Tj ET
+BT /F1 9.5 Tf 0.35 0.42 0.52 rg 42 708 Td (Document Ref: HY4-INV-2026-901  |  Classification: SYNTHETIC DEMONSTRATION DATA) Tj ET
+0.80 0.84 0.89 RG 0.8 w 42 700 m 553 700 l S
+BT /F2 10 Tf 0.08 0.12 0.20 rg 42 684 Td (Vendor: Atlas Freight Services \(Fictional\)          Date: 2026-05-23 10:42 IST) Tj ET
+BT /F1 10 Tf 0.18 0.24 0.34 rg 42 670 Td (Location: Nhava Sheva / JNPT, Yard 4, Gate 3        Linked TXN: TXN-99201) Tj ET
+BT /F2 10.5 Tf 0.08 0.12 0.20 rg 42 650 Td (Description of Charges:) Tj ET
+BT /F1 10 Tf 0.15 0.20 0.30 rg 42 635 Td (1. Revised Blue File \(v4\) inspection docket & seal reconciliation          INR 65,500) Tj ET
+BT /F1 10 Tf 0.15 0.20 0.30 rg 42 621 Td (2. Urgent late-night Gate 3 mithai parcel & courier handling               INR 9,500) Tj ET
+0.80 0.84 0.89 RG 0.8 w 42 613 m 553 613 l S
+BT /F2 11 Tf 0.04 0.36 0.25 rg 42 597 Td (Total Settlement Amount: INR 75,000 \(via NEFT, Ref TXN-99201\)) Tj ET
+BT /F2 10.5 Tf 0.08 0.12 0.20 rg 42 575 Td (Handwritten Dispatch Memo \(Transcribed\):) Tj ET
+BT /F1 9.5 Tf 0.20 0.26 0.36 rg 42 560 Td (Container MRKU-441029 cleared at Yard 4. Copy of blue file v4 submitted to) Tj ET
+BT /F1 9.5 Tf 0.20 0.26 0.36 rg 42 546 Td (Vikram Shetty. Duplicate copy held at Pune desk pending vendor KYC verification.) Tj ET
+BT /F1 8.5 Tf 0.55 0.35 0.05 rg 42 524 Td (NOTE: Entirely fictional training document generated for Evidence Copilot jury demo.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Type /Catalog /Pages 3 0 R >>
+endobj
+7 0 obj
+<< /Title (Yard 4 Synthetic Dispatch Invoice HY4-INV-2026-901) /Author (Rohan Kulkarni) /Creator (Evidence Copilot Synthetic Generator) /CreationDate (D:20260523104200+05'30') >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000015 00000 n 
+0000000085 00000 n 
+0000000160 00000 n 
+0000000217 00000 n 
+0000001858 00000 n 
+0000001994 00000 n 
+0000002043 00000 n 
+trailer
+<< /Size 8 /Root 6 0 R /Info 7 0 R >>
+startxref
+2237
+%%EOF

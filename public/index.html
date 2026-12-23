@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evidence Copilot — Investigative Intelligence Platform</title>
+  <meta name="description" content="Offline-first digital forensics and investigative intelligence platform for Indian law enforcement." />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Desktop & Mobile Sidebar -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+    <aside id="sidebar" class="sidebar" aria-label="Sidebar">
+      <div class="brand-row">
+        <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="shrink-0">
+          <path d="M16 2.5L27 7V15.5C27 22.3 22.3 27.6 16 29.5C9.7 27.6 5 22.3 5 15.5V7L16 2.5Z" fill="#101828" stroke="#3b82f6" stroke-width="1.6"></path>
+          <circle cx="16" cy="15.5" r="5" stroke="#93c5fd" stroke-width="1.4"></circle>
+          <line x1="16" y1="8.5" x2="16" y2="11" stroke="#60a5fa" stroke-width="1.4"></line>
+          <line x1="16" y1="20" x2="16" y2="22.5" stroke="#60a5fa" stroke-width="1.4"></line>
+          <line x1="9" y1="15.5" x2="11.5" y2="15.5" stroke="#60a5fa" stroke-width="1.4"></line>
+          <line x1="20.5" y1="15.5" x2="23" y2="15.5" stroke="#60a5fa" stroke-width="1.4"></line>
+        </svg>
+        <div class="min-w-0">
+          <p class="brand-title">Evidence Copilot</p>
+          <p class="brand-subtitle">Digital Forensics Workbench</p>
+        </div>
+      </div>
+
+      <nav id="primary-nav" class="nav-list" aria-label="Primary navigation"></nav>
+
+      <div class="officer-footer">
+        <p id="officer-name" class="officer-name">Insp. A. Deshmukh (Demo)</p>
+        <p id="officer-badge" class="officer-badge">SYNTH-001 · demo reviewer</p>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" type="button" class="icon-btn mobile-only" aria-label="Open navigation"></button>
+          <div class="breadcrumbs">
+            <span id="crumb-case" class="mono muted hide-xs">EC-2026-001</span>
+            <span class="crumb-sep hide-xs" aria-hidden="true">/</span>
+            <span id="crumb-view" class="crumb-current">Dashboard</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button id="btn-export-zip" type="button" class="btn btn-ghost hide-sm" title="Export Case ZIP">Export ZIP</button>
+          <button id="btn-import-open" type="button" class="btn btn-secondary">Import Evidence</button>
+        </div>
+      </header>
+
+      <div class="demo-banner no-print">
+        <span id="banner-text">Demonstration Mode: EC-2026-001 contains entirely fictional synthetic records. Findings are not real-world intelligence or determinations of guilt.</span>
+        <span class="banner-mode">Offline-First Mode</span>
+      </div>
+
+      <main id="main-content" class="main-content">
+        <div class="loading-state">Loading Evidence Copilot…</div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Import Evidence Modal -->
+  <div id="import-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="import-modal-title" class="card-title">Import Evidence File</h2>
+          <p class="card-subtitle">Preserves unmodified bytes with SHA-256 hash &amp; indexes into SQLite FTS5</p>
+        </div>
+        <button id="btn-import-close" type="button" class="icon-btn" aria-label="Close modal">✕</button>
+      </div>
+      <form id="import-form" class="modal-body space-y-4">
+        <div id="import-dropzone" class="dropzone" tabindex="0">
+          <p style="font-weight:600;color:#e2e8f0;font-size:13px;">Drag &amp; drop evidence files here, or click to browse</p>
+          <p class="text-[11px] muted" style="margin-top:4px;">Supports Chats (<code>.txt</code>, <code>.log</code>), Ledgers/CDRs (<code>.csv</code>, <code>.tsv</code>, <code>.json</code>), Emails (<code>.eml</code>), PDFs (<code>.pdf</code>), Images (<code>.jpg</code>, <code>.png</code>, <code>.webp</code>), Voice Notes (<code>.wav</code>, <code>.mp3</code>, <code>.m4a</code>, <code>.ogg</code>), and Video (<code>.mp4</code>, <code>.mov</code>, <code>.webm</code>)</p>
+          <input id="import-file-input" type="file" multiple accept=".txt,.csv,.tsv,.json,.eml,.log,.pdf,.jpg,.jpeg,.png,.webp,.gif,.bmp,.tif,.tiff,.wav,.mp3,.m4a,.ogg,.opus,.flac,.aac,.aiff,.mp4,.mov,.mkv,.webm,.avi" class="hidden" />
+        </div>
+
+        <div id="import-file-queue" class="file-queue hidden"></div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span class="field-label">Source Type (auto-detected on upload)</span>
+            <select id="import-source-type" name="source_type" class="input">
+              <option value="Messages">Messages (WhatsApp / Telegram / Chat)</option>
+              <option value="SMS / Tower">SMS / Tower (CSV / CDR)</option>
+              <option value="Ledger">Ledger (CSV / Financial)</option>
+              <option value="Email">Email (EML / Memo)</option>
+              <option value="Document">Document (PDF / Report / Invoice)</option>
+              <option value="Image">Image (Photo / Screenshot / Receipt)</option>
+              <option value="Voice Note">Voice Note (Audio / Recording)</option>
+              <option value="Video">Video (Clip / CCTV)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Filename (for pasted text)</span>
+            <input id="import-filename" name="filename" type="text" class="input" placeholder="e.g. whatsapp_batch_02.txt" />
+          </label>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Or Paste Raw Evidence Content</span>
+          <textarea id="import-text" name="content_text" rows="4" class="input mono text-xs" placeholder="[2026-06-22 19:15:00 +05:30] Vikram Shetty: Bhai neeli file check kar lena."></textarea>
+        </div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span class="field-label">Verified Transcript / OCR Notes (Optional)</span>
+            <input id="import-ocr-note" name="ocr_note" type="text" class="input" placeholder="Attach manual OCR or voice transcript to index into FTS5" />
+          </label>
+          <label class="field">
+            <span class="field-label">Chain-of-Custody Notes (Optional)</span>
+            <input name="notes" type="text" class="input" placeholder="e.g. Jury demo exhibit batch" />
+          </label>
+        </div>
+
+        <div id="import-error" class="alert alert-danger hidden"></div>
+
+        <div class="modal-footer">
+          <div class="flex-gap" style="flex-wrap:wrap;">
+            <a class="btn btn-ghost" href="/api/export/jury-pack" download>Download Jury Pack (.zip)</a>
+            <button type="button" id="btn-import-coded" class="btn btn-ghost" title="Paste 'mithai' anomaly demo chat">Paste "Mithai" Sample</button>
+          </div>
+          <div class="flex-gap">
+            <button type="button" id="btn-import-cancel" class="btn btn-ghost">Cancel</button>
+            <button type="submit" id="btn-import-submit" class="btn btn-primary">Hash, Import &amp; Index</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Slide-Over Detail Drawer -->
+  <div id="drawer-overlay" class="drawer-overlay hidden" aria-hidden="true"></div>
+  <aside id="detail-drawer" class="detail-drawer hidden" aria-label="Inspector Drawer">
+    <div class="modal-header">
+      <div class="min-w-0">
+        <p id="drawer-kicker" class="mono text-[11px] muted"></p>
+        <h2 id="drawer-title" class="card-title truncate">Details</h2>
+      </div>
+      <button id="btn-drawer-close" type="button" class="icon-btn" aria-label="Close drawer">✕</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

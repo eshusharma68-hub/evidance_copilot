@@ -1,0 +1,71 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+4 0 obj
+<< /Length 3701 >>
+stream
+0.07 0.11 0.20 rg 0 742 595 50 re f
+0.23 0.51 0.96 rg 0 740 595 2 re f
+BT /F2 13 Tf 1.00 1.00 1.00 rg 42 762 Td (EVIDENCE COPILOT - JURY LIVE DEMO DATASET GUIDE) Tj ET
+BT /F1 9.5 Tf 0.35 0.42 0.52 rg 42 708 Td (Case: EC-2026-001 \(Operation Harbour Ledger\)  |  100% Offline Multimodal Prototype) Tj ET
+0.80 0.84 0.89 RG 0.8 w 42 700 m 553 700 l S
+BT /F2 11.5 Tf 0.08 0.12 0.20 rg 42 684 Td (Folder Contents \(jury_demo_dataset/\)) Tj ET
+BT /F1 9.5 Tf 0.15 0.20 0.30 rg 42 667 Td (01_coded_mithai_whatsapp.txt  - Hinglish/Hindi chat introducing unknown term 'mithai') Tj ET
+BT /F1 9.5 Tf 0.15 0.20 0.30 rg 42 653 Td (02_yard4_receipt_invoice.pdf  - Real PDF invoice \(INR 75,000, TXN-99201, metadata\)) Tj ET
+BT /F1 9.5 Tf 0.15 0.20 0.30 rg 42 639 Td (03_gate3_dispatch_photo.jpg   - Field photo with real EXIF GPS \(Nhava Sheva\) & dHash) Tj ET
+BT /F1 9.5 Tf 0.15 0.20 0.30 rg 42 625 Td (04_mumbai_voice_note_rohan.wav- Real spoken voice note \(waveform + audio + transcript\)) Tj ET
+BT /F1 9.5 Tf 0.15 0.20 0.30 rg 42 611 Td (05_extra_ledger_mithai.csv    - INR ledger tying 'mithai' + 'blue file' across sources) Tj ET
+BT /F1 9.5 Tf 0.15 0.20 0.30 rg 42 597 Td (06_pune_compliance_email.eml  - Contradictory context email \(anti-bias check\)) Tj ET
+BT /F2 11.5 Tf 0.08 0.12 0.20 rg 42 577 Td (3-Minute Jury Click-Along Sequence) Tj ET
+BT /F1 9.5 Tf 0.15 0.20 0.30 rg 42 560 Td (STEP 1  Reset cleanly: Settings -> Reset EC-2026-001 \(6 files, 43 records, intact chain\).) Tj ET
+BT /F1 9.5 Tf 0.15 0.20 0.30 rg 42 546 Td (STEP 2  Turn Wi-Fi OFF to visually prove zero cloud / zero external API dependency.) Tj ET
+BT /F1 9.5 Tf 0.15 0.20 0.30 rg 42 532 Td (STEP 3  Intelligence Search -> search 'neeli file' -> 11 hits across EN/Hinglish/Hindi.) Tj ET
+BT /F1 9.5 Tf 0.15 0.20 0.30 rg 42 518 Td (STEP 4  Import Evidence -> Drag & drop files 01 through 06 ALL AT ONCE \(batch import\).) Tj ET
+BT /F1 9.5 Tf 0.15 0.20 0.30 rg 42 504 Td (STEP 5  Evidence Vault -> click the Photo \(inline image + EXIF GPS\) and Voice Note) Tj ET
+BT /F1 9.5 Tf 0.15 0.20 0.30 rg 42 490 Td (        \(live HTML5 audio player + acoustic waveform + indexed spoken transcript\).) Tj ET
+BT /F1 9.5 Tf 0.15 0.20 0.30 rg 42 476 Td (STEP 6  Pattern Lab -> 'mithai' automatically ranks #1 in Code-Word Radar with zero) Tj ET
+BT /F1 9.5 Tf 0.15 0.20 0.30 rg 42 462 Td (        hardcoded keywords! Click 'Promote to Lead'.) Tj ET
+BT /F1 9.5 Tf 0.15 0.20 0.30 rg 42 448 Td (STEP 7  Timeline -> inspect cross-source order with Photo/Voice/PDF + conflict banner.) Tj ET
+BT /F1 9.5 Tf 0.15 0.20 0.30 rg 42 434 Td (STEP 8  Link Analysis -> watch dynamic nodes for media files & 'mithai' appear live.) Tj ET
+BT /F1 9.5 Tf 0.15 0.20 0.30 rg 42 420 Td (STEP 9  Geo Intelligence -> click Nhava Sheva pin to inspect EXIF GPS photo & conflict.) Tj ET
+BT /F1 9.5 Tf 0.15 0.20 0.30 rg 42 406 Td (STEP 10 Audit & Integrity -> Verify Chain & Files \(every SHA-256 & chain link intact\).) Tj ET
+BT /F2 11.5 Tf 0.08 0.12 0.20 rg 42 386 Td (What Makes Judges Remember This Demo) Tj ET
+BT /F1 9.5 Tf 0.15 0.20 0.30 rg 42 369 Td (- Multimodal ingestion: Text, CSV, Email, PDF, EXIF GPS Image, Playable Voice Note.) Tj ET
+BT /F1 9.5 Tf 0.15 0.20 0.30 rg 42 355 Td (- Unsupervised discovery: 'mithai' appears NOWHERE in source code yet ranks #1.) Tj ET
+BT /F1 9.5 Tf 0.15 0.20 0.30 rg 42 341 Td (- Anti-bias design: file 06 provides benign alternative context - officer decides.) Tj ET
+BT /F1 9.5 Tf 0.15 0.20 0.30 rg 42 327 Td (- Forensic rigor: SHA-256 original preservation + hash-chained append-only audit log.) Tj ET
+BT /F1 8.5 Tf 0.55 0.35 0.05 rg 42 307 Td (NOTE: All files in this bundle are 100% fictional synthetic demonstration exhibits.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Type /Catalog /Pages 3 0 R >>
+endobj
+7 0 obj
+<< /Title (Evidence Copilot Jury Live Demo Guide) /Author (Evidence Copilot Team) /Creator (Evidence Copilot Synthetic Generator) /CreationDate (D:20261223025800+05'30') >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000015 00000 n 
+0000000085 00000 n 
+0000000160 00000 n 
+0000000217 00000 n 
+0000003970 00000 n 
+0000004106 00000 n 
+0000004155 00000 n 
+trailer
+<< /Size 8 /Root 6 0 R /Info 7 0 R >>
+startxref
+4343
+%%EOF

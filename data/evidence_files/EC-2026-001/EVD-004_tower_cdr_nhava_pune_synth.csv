@@ -1,0 +1,4 @@
+record_ref,timestamp,sender,receiver,location,language,amount_inr,content
+CDR:401,"2026-05-14 14:10:00 +05:30","Rohan Kulkarni","Tower-PN-14","Shivajinagar, Pune","English",,"Cell tower registration PUNE-SHV-14 (IMSI-SYNTH-7712). Active voice session logged 04m12s."
+CDR:402,"2026-05-14 14:32:00 +05:30","Rohan Kulkarni","Tower-NS-09","Nhava Sheva / JNPT","English",,"Cell tower registration JNPT-YARD-09 (IMSI-SYNTH-7712). Data packet burst recorded near Gate 3."
+CDR:403,"2026-06-06 12:08:00 +05:30","Vikram Shetty","Tower-NS-04","Nhava Sheva","English",,"Routine cell ping JNPT-YARD-04 matching scheduled shift roster."

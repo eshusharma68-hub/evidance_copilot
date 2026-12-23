@@ -1,0 +1,10 @@
+[2026-01-28 19:05:00] Vikram Shetty -> Sameer Patil (Navi Mumbai): Yard 4 ka roster aur gate pass list raat tak final karna hai.
+[2026-02-19 21:15:00] Sameer Patil -> Vikram Shetty (Panvel): Kal inspection team aane wali hai, sab paperwork theek rakho.
+[2026-03-11 20:42:00] Vikram Shetty -> Sameer Patil (Nhava Sheva): Yaar blue file wali entry alag folder mein mat daalo, seedha main sheet mein likho.
+[2026-04-14 22:18:00] Vikram Shetty -> Sameer Patil (Nhava Sheva): Gate 3 par container seal number match nahi hua, supervisor se baat karna hai.
+[2026-04-25 23:04:00] Sameer Patil -> Vikram Shetty (Thane): Bhai kal wala hisaab clear kar dena, accounts se reminder aaya hai.
+[2026-05-09 22:55:00] Sameer Patil -> Vikram Shetty (Nhava Sheva): Abhi raat ko payment confirmation mat bhejo, subah bank khulne ke baad dekhenge.
+[2026-05-15 21:40:00] Vikram Shetty -> Sameer Patil (Nhava Sheva): Neeli file wala duplicate printout destroy nahi karna hai, audit copy rakhna zaroori hai.
+[2026-05-22 23:20:00] Sameer Patil -> Vikram Shetty (Alibaug): Bhai raat ko driver ka bill settle karna hai, 12000 wala khata dekh lo.
+[2026-05-29 19:50:00] Vikram Shetty -> Rohan Kulkarni (Navi Mumbai): Blue file mein teen pages missing lag rahe the, scanner log check karna padega.
+[2026-06-10 17:40:00] Sameer Patil -> Vikram Shetty (Mumbai): Kal audit review meeting hai, sab blue file aur ledger printouts leke aao.

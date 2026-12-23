@@ -1,0 +1,3 @@
+record_ref,timestamp,sender,receiver,location,language,amount_inr,content
+LDG:EXT-01,2026-05-23 11:00:00 +05:30,Harbour Ledger Acct,Atlas Freight (Synth),Mumbai,English,75000,"Invoice AF-901 settled via NEFT (Ref TXN-99201) — blue file v4 inspection & mithai handling note."
+LDG:EXT-02,2026-05-23 15:30:00,Harbour Ledger Acct,Local Customs Runner,Nhava Sheva,Hinglish (Code-Mixed),9500,"Gate 3 pass aur urgent mithai courier kharcha settled, neeli file docket complete."

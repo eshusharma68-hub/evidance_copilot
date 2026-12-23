@@ -1,0 +1,19 @@
+[2026-01-09 10:15:00 +05:30] Rohan Kulkarni -> Meera Joshi (Pune): Quarterly container audit schedule uploaded to shared portal for Q1 review.
+[2026-01-14 14:22:00] Rohan Kulkarni -> Vikram Shetty (Nhava Sheva): Bhai Q1 manifest sheet check kar liya, kal subah update bhej dunga.
+[2026-01-21 16:40:00 +05:30] Meera Joshi -> Rohan Kulkarni (Pune): Confirming warehouse insurance renewal for Bay 3 completed cleanly.
+[2026-02-05 09:30:00 +05:30] Meera Joshi -> Rohan Kulkarni (Pune): Please archive the blue file draft once customs broker signs off.
+[2026-02-12 11:48:00] Vikram Shetty -> Rohan Kulkarni (Nhava Sheva): Aaj subah neeli file counter pe rakhi thi, clerk ne sign pending bola.
+[2026-03-04 10:05:00 +05:30] Rohan Kulkarni -> Meera Joshi (Pune): Port authority requested updated bill of lading copies before Friday noon.
+[2026-03-18 13:20:00] Sameer Patil -> Rohan Kulkarni (Mumbai): Mumbai office se driver nikal gaya hai, chaabi guard room mein de dega.
+[2026-04-02 11:00:00 +05:30] Meera Joshi -> Rohan Kulkarni (Pune): Compliance team ne Q2 retainers approve karne se pehle original vendor KYC documents maange hain.
+[2026-04-08 16:30:00] Rohan Kulkarni -> Vikram Shetty (Pune): Neeli file ka revised summary aaj shaam tak scan karke bhejo.
+[2026-04-21 12:10:00 +05:30] Rohan Kulkarni -> Meera Joshi (Pune): Shared the updated vendor tax certificate and cancelled cheque for file completion.
+[2026-05-03 08:45:00 +05:30] Vikram Shetty -> Rohan Kulkarni (Nhava Sheva): Subah yard open hua, neeli file wali container list security ko de di.
+[2026-05-06 11:20:00] Rohan Kulkarni -> Vikram Shetty (Pune): कृपया नीली फाइल की जांच रिपोर्ट आज शाम तक भेज दें ताकि लेखा टीम मिलान कर सके।
+[2026-05-11 13:18:00 +05:30] Meera Joshi -> Rohan Kulkarni (Pune): Reminder: attach original stamped invoice copies for every entry above INR 1,00,000.
+[2026-05-14 14:25:00] Rohan Kulkarni -> Meera Joshi (Pune): Main abhi Pune office mein hi hoon, thodi der mein call karta hoon.
+[2026-05-18 10:50:00] Vikram Shetty -> Rohan Kulkarni (Nhava Sheva): गेट 3 पर सील मिलान पूरा हो गया है और नीली फाइल की प्रति कार्यालय में सुरक्षित है।
+[2026-05-26 15:30:00 +05:30] Meera Joshi -> Rohan Kulkarni (Pune): Note: Secondary handset for field team is registered under the same shared logistics plan.
+[2026-06-03 10:15:00 +05:30] Rohan Kulkarni -> Meera Joshi (Pune): Confirmed hai, IT logs ke hisaab se shared SIM Pune dispatch desk ko issued tha.
+[2026-06-18 11:05:00 +05:30] Meera Joshi -> Rohan Kulkarni (Pune): All Q2 compliance checklists signed by operations manager; archive pending final KYC.
+[2026-06-21 16:45:00] Rohan Kulkarni -> Sameer Patil (Pune): Theek hai, final closing packet Monday morning submit kar denge.
